@@ -1,0 +1,9 @@
+﻿# Future dependency folders and local secrets
+node_modules/
+.venv/
+venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.log

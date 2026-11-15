@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareSprout</title>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>CareSprout</h1>
+    <p>Helping patients feel prepared for their appointments.</p>
+    <nav aria-label="Main navigation">
+      <a href="#about">About</a> |
+      <a href="#patient">Patient area</a> |
+      <a href="#staff">Staff area</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="about">
+      <h2>Who we are</h2>
+      <p>CareSprout brings appointment details and preparation instructions together in one place.</p>
+      <p>This is an early skeleton. The forms and examples below are not connected to a server.</p>
+    </section>
+
+    <section id="patient">
+      <h2>Patient area</h2>
+      <section>
+        <h3>Account</h3>
+        <p>Sign-in and account creation will be available in a later version.</p>
+        <form>
+          <fieldset>
+            <legend>Sign in</legend>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password">
+            <button type="button" disabled>Sign in</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section>
+        <h3>Upcoming appointments</h3>
+        <p>Your scheduled appointments will appear here.</p>
+        <table>
+          <caption>Appointment overview</caption>
+          <thead><tr><th>Date</th><th>Time</th><th>Appointment type</th><th>Status</th></tr></thead>
+          <tbody><tr><td colspan="4">No appointments to display.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h3>Request an appointment</h3>
+        <p>Booking will be connected in a later version.</p>
+        <form>
+          <fieldset>
+            <legend>Appointment details</legend>
+            <label for="appointment-type">Appointment type:</label>
+            <select id="appointment-type" name="appointmentType">
+              <option value="">Select a type</option>
+              <option value="consultation">Consultation</option>
+              <option value="follow-up">Follow-up</option>
+            </select>
+            <label for="appointment-date">Preferred date:</label>
+            <input type="date" id="appointment-date" name="appointmentDate">
+            <button type="button" disabled>Request appointment</button>
+            <button type="reset">Clear form</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section>
+        <h3>Preparation checklist</h3>
+        <p>Example only. Your clinic will provide instructions specific to your visit. Selections are not saved yet.</p>
+        <form>
+          <fieldset>
+            <legend>Before your appointment</legend>
+            <input type="checkbox" id="instructions" name="preparation" value="instructions">
+            <label for="instructions">Review the instructions from your clinic</label><br>
+            <input type="checkbox" id="questions" name="preparation" value="questions">
+            <label for="questions">Write down any questions for your visit</label><br>
+            <input type="checkbox" id="details" name="preparation" value="details">
+            <label for="details">Check your appointment date and time</label>
+          </fieldset>
+          <button type="reset">Clear checklist</button>
+        </form>
+        <p>Need help with your preparation? A request option will be added later.</p>
+      </section>
+    </section>
+
+    <section id="staff">
+      <h2>Staff area</h2>
+      <p>Staff sign-in and patient information will be added in a later version.</p>
+      <section>
+        <h3>Appointment schedule</h3>
+        <p>Appointments will appear here once scheduling is connected.</p>
+      </section>
+      <section>
+        <h3>Preparation checklists</h3>
+        <p>Staff will be able to assign clinic-approved checklists and review completion progress.</p>
+      </section>
+      <section>
+        <h3>Assistance requests</h3>
+        <p>Patient requests for help will appear here once the feature is connected.</p>
+      </section>
+    </section>
+  </main>
+  <footer><p>CareSprout</p><a href="#about">Back to the top</a></footer>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      Care-team demo — CareSprout
+    </title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer>
+      
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="wrap">
+      <a class="brand" href="index.html">
+        ✳ CareSprout
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">
+          Home
+        </a>
+        <a href="patient.html">
+          Patient demo
+        </a>
+        <a href="team.html" aria-current="page">
+          Care-team demo
+        </a>
+        <a href="account.html">
+          Account
+        </a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <div class="page-intro">
+        <p class="eyebrow">
+          YOUR CARE-TEAM SPACE
+        </p>
+        <h1>
+          A thoughtful start to your day.
+        </h1>
+        <p>
+          Welcome, Dr. Chen. A clear view of the visits and conversations ahead.
+        </p>
+        <p class="notice">
+          Public front-end demo · Fictional data only. No authentication or access restrictions exist yet. Drafts are not delivered or saved. Do not enter real patient information.
+        </p>
+      </div>
+      <nav class="dashboard-nav" aria-label="Care-team sections">
+        <a href="#calendar">
+          Calendar
+        </a>
+        <a href="#instructions">
+          Preparation instructions
+        </a>
+        <a href="#messages">
+          Messages
+        </a>
+      </nav>
+      <section id="calendar" class="dashboard-section">
+        <h2>
+          Your appointment calendar
+        </h2>
+        <div class="card table-wrap">
+          <table>
+            <caption>
+              Friday, November 20, 2026 · Dr. Maya Chen · Toronto time
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  Time
+                </th>
+                <th scope="col">
+                  Fictional patient
+                </th>
+                <th scope="col">
+                  Visit
+                </th>
+                <th scope="col">
+                  Preparation
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  10:00 a.m.
+                </td>
+                <td>
+                  Alex Morgan
+                </td>
+                <td>
+                  General consultation
+                </td>
+                <td>
+                  <span class="pill">
+                    Instructions provided
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  11:30 a.m.
+                </td>
+                <td>
+                  Jamie Park
+                </td>
+                <td>
+                  Follow-up
+                </td>
+                <td>
+                  <span class="pill">
+                    Draft needed
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="instructions" class="dashboard-section">
+        <h2>
+          A clearer path for your patients.
+        </h2>
+        <div class="two-grid">
+          <article class="card">
+            <p class="eyebrow">
+              EXAMPLE PREPARATION NOTE
+            </p>
+            <h3>
+              Alex Morgan · November 20
+            </h3>
+            <p>
+              Review your appointment details, write down any questions, and read your care-team message before your visit.
+            </p>
+            <p class="fine">
+              This note is a fictional example. Draft previews on this page do not update the patient demo.
+            </p>
+          </article>
+          <form class="card draft-form" data-feedback="instruction-feedback" data-preview="instruction-preview">
+            <fieldset>
+              <legend>
+                Draft preparation instructions
+              </legend>
+              <label for="instruction-appointment">
+                Patient and appointment
+              </label>
+              <select id="instruction-appointment" name="appointment">
+                <option>
+                  Alex Morgan · November 20 · 10:00 a.m.
+                </option>
+                <option>
+                  Jamie Park · November 20 · 11:30 a.m.
+                </option>
+              </select>
+              <label for="instruction-text">
+                Preparation note
+              </label>
+              <textarea id="instruction-text" name="instructions" required maxlength="2000" placeholder="Write a fictional preparation note.">
+              </textarea>
+              <button class="button" type="submit">
+                Preview instructions
+              </button>
+              <p id="instruction-feedback" class="feedback" role="status">
+              </p>
+              <div id="instruction-preview" class="message" hidden>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+      <section id="messages" class="dashboard-section">
+        <h2>
+          Keep the conversation going.
+        </h2>
+        <div class="two-grid">
+          <article class="card">
+            <p class="eyebrow">
+              EXAMPLE INBOX / ALEX MORGAN
+            </p>
+            <div class="message">
+              <strong>
+                Alex Morgan · November 16, 2026
+              </strong>
+              <p>
+                Where can I find the room number for my upcoming appointment?
+              </p>
+            </div>
+            <p class="fine">
+              Fictional message linked to Alex's November 20 appointment.
+            </p>
+          </article>
+          <form class="card draft-form" data-feedback="reply-feedback" data-preview="reply-preview">
+            <fieldset>
+              <legend>
+                Try a reply
+              </legend>
+              <label for="team-reply">
+                Reply to Alex Morgan
+              </label>
+              <textarea id="team-reply" name="reply" required maxlength="1000" placeholder="Use fictional text only.">
+              </textarea>
+              <button class="button" type="submit">
+                Preview reply
+              </button>
+              <p id="reply-feedback" class="feedback" role="status">
+              </p>
+              <div id="reply-preview" class="message" hidden>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="index.html">
+        ✳ CareSprout
+      </a>
+      <p>
+        SOEN 287 · Front-end prototype
+      </p>
+      <a href="patient.html">
+        Explore the patient side ↗
+      </a>
+    </footer>
+  </body>
+</html>

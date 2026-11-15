@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      Patient demo — CareSprout
+    </title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer>
+      
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="wrap">
+      <a class="brand" href="index.html">
+        ✳ CareSprout
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">
+          Home
+        </a>
+        <a href="patient.html" aria-current="page">
+          Patient demo
+        </a>
+        <a href="team.html">
+          Care-team demo
+        </a>
+        <a href="account.html">
+          Account
+        </a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <div class="page-intro">
+        <p class="eyebrow">
+          YOUR PATIENT SPACE
+        </p>
+        <h1>
+          A little more ready, Alex.
+        </h1>
+        <p>
+          Your appointments, next steps, and conversations, together.
+        </p>
+        <p class="notice">
+          Front-end demo · All people and appointments are fictional. Nothing is booked, sent, or saved. Refreshing clears changes. Do not enter personal or medical information.
+        </p>
+      </div>
+      <nav class="dashboard-nav" aria-label="Patient sections">
+        <a href="#appointments">
+          Appointments
+        </a>
+        <a href="#preparation">
+          Preparation
+        </a>
+        <a href="#messages">
+          Messages
+        </a>
+      </nav>
+      <section id="appointments" class="dashboard-section">
+        <h2>
+          Make room for your next visit.
+        </h2>
+        <div class="two-grid">
+          <article class="card">
+            <p class="eyebrow">
+              EXAMPLE UPCOMING VISIT
+            </p>
+            <span class="pill">
+              Sample appointment
+            </span>
+            <h3>
+              General consultation
+            </h3>
+            <p>
+              <strong>
+                Dr. Maya Chen
+              </strong>
+              <br>
+              Friday, November 20, 2026 · 10:00 a.m.
+              <br>
+              CareSprout Demo Clinic · Room 204
+              <br>
+              All demo times: America/Toronto
+            </p>
+            <a class="text-link" href="#preparation">
+              See your preparation steps ↓
+            </a>
+          </article>
+          <form id="booking-form" class="card">
+            <fieldset>
+              <legend>
+                Explore an appointment
+              </legend>
+              <p>
+                These are fictional available slots.
+              </p>
+              <label for="doctor">
+                Doctor
+              </label>
+              <select id="doctor" name="doctor">
+                <option value="chen">
+                  Dr. Maya Chen · Family medicine
+                </option>
+                <option value="rivera">
+                  Dr. Sam Rivera · Family medicine
+                </option>
+              </select>
+              <label for="visit-date">
+                Available date
+              </label>
+              <select id="visit-date" name="date">
+              </select>
+              <label for="visit-time">
+                Available time · Toronto
+              </label>
+              <select id="visit-time" name="time">
+              </select>
+              <button class="button" type="submit">
+                Preview appointment
+              </button>
+              <p id="booking-feedback" class="feedback" role="status">
+              </p>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+      <section id="preparation" class="dashboard-section">
+        <h2>
+          Small steps, a calmer visit.
+        </h2>
+        <div class="two-grid">
+          <article class="card">
+            <p class="eyebrow">
+              FROM YOUR EXAMPLE CARE TEAM
+            </p>
+            <h3>
+              For your November 20 visit
+            </h3>
+            <p>
+              This sample shows how appointment-specific preparation could appear. Your real clinic would provide the instructions for your visit.
+            </p>
+            <p>
+              Review the visit details, note your questions, and read the care-team message below.
+            </p>
+            <span class="pill">
+              Sample content · Not medical guidance
+            </span>
+          </article>
+          <form id="checklist-form" class="card">
+            <fieldset>
+              <legend>
+                Your preparation checklist
+              </legend>
+              <p id="checklist-count" role="status">
+                0 of 3 steps complete
+              </p>
+              <progress id="checklist-progress" max="3" value="0" aria-label="Preparation completion">
+              </progress>
+              <div class="check-row">
+                <input type="checkbox" id="check-details">
+                <label for="check-details">
+                  Review the date, time, and clinic location
+                </label>
+              </div>
+              <div class="check-row">
+                <input type="checkbox" id="check-questions">
+                <label for="check-questions">
+                  Write down questions for the visit
+                </label>
+              </div>
+              <div class="check-row">
+                <input type="checkbox" id="check-note">
+                <label for="check-note">
+                  Read the example care-team message
+                </label>
+              </div>
+              <div class="actions">
+                <button class="button secondary" type="reset">
+                  Reset checklist
+                </button>
+              </div>
+              <p class="fine">
+                Progress lasts only while this page stays open.
+              </p>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+      <section id="messages" class="dashboard-section">
+        <h2>
+          A place for the little questions.
+        </h2>
+        <div class="two-grid">
+          <article class="card">
+            <p class="eyebrow">
+              EXAMPLE INBOX / DR. MAYA CHEN
+            </p>
+            <div class="message">
+              <strong>
+                Care team · November 16, 2026
+              </strong>
+              <p>
+                Welcome, Alex. You can use this space to ask about your appointment preparation. We look forward to seeing you.
+              </p>
+            </div>
+            <p class="fine">
+              Fictional conversation. This inbox is not monitored.
+            </p>
+          </article>
+          <form class="card draft-form" data-feedback="patient-message-feedback" data-preview="patient-message-preview">
+            <fieldset>
+              <legend>
+                Try a message draft
+              </legend>
+              <label for="patient-message">
+                Question for Dr. Maya Chen
+              </label>
+              <textarea id="patient-message" name="message" required maxlength="1000" placeholder="Use fictional text only.">
+              </textarea>
+              <button class="button" type="submit">
+                Preview draft
+              </button>
+              <p id="patient-message-feedback" class="feedback" role="status">
+              </p>
+              <div id="patient-message-preview" class="message" hidden>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="index.html">
+        ✳ CareSprout
+      </a>
+      <p>
+        SOEN 287 · Front-end prototype
+      </p>
+      <a href="team.html">
+        Explore the care-team side ↗
+      </a>
+    </footer>
+  </body>
+</html>
