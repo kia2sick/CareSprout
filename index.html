@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+  <!-- Page settings, browser-tab title, and shared stylesheet. -->
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,9 +10,11 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <!-- Keyboard users can skip the header and jump to main content. -->
     <a class="skip" href="#main">
       Skip to content
     </a>
+    <!-- Site branding and navigation; wrap limits and centers the content width. -->
     <header class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout
@@ -31,7 +34,9 @@
         </a>
       </nav>
     </header>
+    <!-- Main page content; the skip link targets this id. -->
     <main id="main">
+      <!-- Main introduction, navigation links, and appointment illustration. -->
       <section class="hero wrap">
         <div>
           <p class="eyebrow">
@@ -59,6 +64,7 @@
           </div>
   
         </div>
+        <!-- Static appointment illustration; these details are written in the HTML. -->
         <aside class="preview" aria-label="Appointment preparation">
           <div class="window-bar">
             <span aria-hidden="true">
@@ -113,6 +119,7 @@
           </div>
         </aside>
       </section>
+      <!-- The Who we are link jumps to this section using #about. -->
       <section id="about" class="about section wrap">
         <p class="eyebrow">
           WHO WE ARE
@@ -126,6 +133,7 @@
           CareSprout is built around a simple idea: feeling prepared can make an appointment feel less overwhelming. We bring the details, next steps, and conversations into one quiet place.
         </p>
       </section>
+      <!-- Three feature cards link to sections on the patient page. -->
       <section id="features" class="section wrap">
         <div class="section-heading">
           <h2>
@@ -182,6 +190,7 @@
           </article>
         </div>
       </section>
+      <!-- Separate entry links for patients and care teams. -->
       <section class="section wrap two-grid">
         <article class="role-card">
           <p class="eyebrow">
@@ -213,6 +222,7 @@
         </article>
       </section>
     </main>
+    <!-- Closing branding and navigation link. -->
     <footer class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout

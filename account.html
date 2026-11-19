@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+  <!-- Page settings, browser-tab title, and shared stylesheet. -->
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,14 +8,17 @@
       Account — CareSprout
     </title>
     <link rel="stylesheet" href="styles.css">
+    <!-- defer runs the shared script after the HTML has been parsed. -->
     <script src="script.js" defer>
       
     </script>
   </head>
   <body>
+    <!-- Keyboard users can skip the header and jump to main content. -->
     <a class="skip" href="#main">
       Skip to content
     </a>
+    <!-- Site branding and navigation; wrap limits and centers the content width. -->
     <header class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout
@@ -34,6 +38,7 @@
         </a>
       </nav>
     </header>
+    <!-- Main page content; the skip link targets this id. -->
     <main id="main" class="wrap account-main">
       <div class="page-intro">
         <p class="eyebrow">
@@ -50,6 +55,7 @@
         </p>
       </div>
       <div class="two-grid">
+        <!-- HTML checks required fields and email format; JavaScript shows feedback. -->
         <form id="login-form" class="card">
           <fieldset>
             <legend>
@@ -70,6 +76,7 @@
             </p>
           </fieldset>
         </form>
+        <!-- HTML checks required fields and length; JavaScript compares passwords. -->
         <form id="register-form" class="card">
           <fieldset>
             <legend>
@@ -99,6 +106,7 @@
           </fieldset>
         </form>
       </div>
+      <!-- Direct dashboard links; they are not protected by a login yet. -->
       <section class="section">
         <h2>
           Find your care space
@@ -119,6 +127,7 @@
         </p>
       </section>
     </main>
+    <!-- Closing branding and navigation link. -->
     <footer class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+  <!-- Page settings, browser-tab title, and shared stylesheet. -->
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,14 +8,17 @@
       Patient dashboard — CareSprout
     </title>
     <link rel="stylesheet" href="styles.css">
+    <!-- defer runs the shared script after the HTML has been parsed. -->
     <script src="script.js" defer>
       
     </script>
   </head>
   <body>
+    <!-- Keyboard users can skip the header and jump to main content. -->
     <a class="skip" href="#main">
       Skip to content
     </a>
+    <!-- Site branding and navigation; wrap limits and centers the content width. -->
     <header class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout
@@ -34,6 +38,7 @@
         </a>
       </nav>
     </header>
+    <!-- Main page content; the skip link targets this id. -->
     <main id="main" class="wrap">
       <div class="page-intro">
         <p class="eyebrow">
@@ -49,6 +54,7 @@
           A little preparation today can make your next visit feel easier.
         </p>
       </div>
+      <!-- These links jump to sections within the patient page. -->
       <nav class="dashboard-nav" aria-label="Patient sections">
         <a href="#appointments">
           Appointments
@@ -60,6 +66,7 @@
           Messages
         </a>
       </nav>
+      <!-- Visit details and the doctor, date, and time selection form. -->
       <section id="appointments" class="dashboard-section">
         <h2>
           Make room for your next visit.
@@ -90,6 +97,7 @@
               See your preparation steps ↓
             </a>
           </article>
+          <!-- Doctor values match keys in script.js; JavaScript fills dates and times. -->
           <form id="booking-form" class="card">
             <fieldset>
               <legend>
@@ -128,6 +136,7 @@
           </form>
         </div>
       </section>
+      <!-- Preparation instructions and the interactive checklist. -->
       <section id="preparation" class="dashboard-section">
         <h2>
           Small steps, a calmer visit.
@@ -150,6 +159,7 @@
               Before your visit
             </span>
           </article>
+          <!-- Checkbox changes update the count and progress bar through JavaScript. -->
           <form id="checklist-form" class="card">
             <fieldset>
               <legend>
@@ -190,6 +200,7 @@
           </form>
         </div>
       </section>
+      <!-- Existing message text and a form for reviewing a new draft. -->
       <section id="messages" class="dashboard-section">
         <h2>
           A place for the little questions.
@@ -211,6 +222,7 @@
               Keep your appointment questions in one place.
             </p>
           </article>
+          <!-- data-* attributes tell the shared script where to show feedback and draft text. -->
           <form class="card draft-form" data-feedback="patient-message-feedback" data-preview="patient-message-preview">
             <fieldset>
               <legend>
@@ -233,6 +245,7 @@
         </div>
       </section>
     </main>
+    <!-- Closing branding and navigation link. -->
     <footer class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout

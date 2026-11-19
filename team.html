@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+  <!-- Page settings, browser-tab title, and shared stylesheet. -->
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,14 +8,17 @@
       Care team — CareSprout
     </title>
     <link rel="stylesheet" href="styles.css">
+    <!-- defer runs the shared script after the HTML has been parsed. -->
     <script src="script.js" defer>
       
     </script>
   </head>
   <body>
+    <!-- Keyboard users can skip the header and jump to main content. -->
     <a class="skip" href="#main">
       Skip to content
     </a>
+    <!-- Site branding and navigation; wrap limits and centers the content width. -->
     <header class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout
@@ -34,6 +38,7 @@
         </a>
       </nav>
     </header>
+    <!-- Main page content; the skip link targets this id. -->
     <main id="main" class="wrap">
       <div class="page-intro">
         <p class="eyebrow">
@@ -49,6 +54,7 @@
           Start with a clear plan and make room for thoughtful care.
         </p>
       </div>
+      <!-- These links jump to sections within the care-team page. -->
       <nav class="dashboard-nav" aria-label="Care-team sections">
         <a href="#calendar">
           Calendar
@@ -60,6 +66,7 @@
           Messages
         </a>
       </nav>
+      <!-- Static day schedule; the table does not fetch appointments from a server. -->
       <section id="calendar" class="dashboard-section">
         <h2>
           Your appointment calendar
@@ -122,6 +129,7 @@
           </table>
         </div>
       </section>
+      <!-- Preparation note and a form for reviewing instructions for a selected patient. -->
       <section id="instructions" class="dashboard-section">
         <h2>
           A clearer path for your patients.
@@ -141,6 +149,7 @@
               Clear instructions help patients arrive feeling prepared.
             </p>
           </article>
+          <!-- The shared draft handler reads this selection and textarea. -->
           <form class="card draft-form" data-feedback="instruction-feedback" data-preview="instruction-preview">
             <fieldset>
               <legend>
@@ -173,6 +182,7 @@
           </form>
         </div>
       </section>
+      <!-- Existing patient message and a reply-draft form. -->
       <section id="messages" class="dashboard-section">
         <h2>
           Keep the conversation going.
@@ -194,6 +204,7 @@
               Regarding Alex's November 20 appointment.
             </p>
           </article>
+          <!-- data-* attributes connect this form to its feedback and preview elements. -->
           <form class="card draft-form" data-feedback="reply-feedback" data-preview="reply-preview">
             <fieldset>
               <legend>
@@ -216,6 +227,7 @@
         </div>
       </section>
     </main>
+    <!-- Closing branding and navigation link. -->
     <footer class="wrap">
       <a class="brand" href="index.html">
         ✳ CareSprout
