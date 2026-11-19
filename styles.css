@@ -40,6 +40,7 @@ p { color:var(--muted); }
 .date-tile { display:grid; text-align:center; padding:7px 15px; border-radius:7px; background:#e1e6d7; font-size:10px; }
 .date-tile strong { font-size:26px; line-height:1.2; font-weight:500; }
 .preview-step { font-size:13px; margin-bottom:10px; }
+.step-icon { margin-right:0.5em; }
 blockquote { margin:24px 0 0; text-align:center; font:italic 18px/1.5 Georgia,serif; color:#66705b; }
 .section { padding-block:60px; }
 .about { display:grid; grid-template-columns:1fr 2fr 2fr; gap:40px; border-block:1px solid var(--line); align-items:start; }

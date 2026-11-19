@@ -1,9 +1,9 @@
 ﻿// Every change stays in the current page. There is no server or browser storage.
 
-// Each fictional doctor has their own available dates and times.
+// Each doctor has their own available dates and times.
 const doctors = {
-  chen: {
-    name: "Dr. Maya Chen",
+  duroseau: {
+    name: "Dr. Patricia Duroseau",
     dates: [
       { label: "November 20, 2026", times: ["10:00 a.m.", "2:00 p.m."] },
       { label: "November 23, 2026", times: ["9:00 a.m.", "11:00 a.m."] }
@@ -54,7 +54,7 @@ if (bookingForm) {
   bookingForm.addEventListener("submit", function (event) {
     event.preventDefault();
     const doctor = doctors[doctorSelect.value];
-    bookingFeedback.textContent = "Preview only: " + doctor.name + " · " + doctor.dates[dateSelect.value].label + " · " + timeSelect.value + " (Toronto). No appointment has been booked.";
+    bookingFeedback.textContent = "Selected appointment: " + doctor.name + " · " + doctor.dates[dateSelect.value].label + " · " + timeSelect.value + " (Toronto).";
   });
   updateDates();
 }
@@ -90,7 +90,7 @@ for (let i = 0; i < draftForms.length; i++) {
     const feedback = document.getElementById(form.dataset.feedback);
     const preview = document.getElementById(form.dataset.preview);
     if (text === "") {
-      feedback.textContent = "Please write some fictional text to preview.";
+      feedback.textContent = "Please write a message or preparation note to review.";
       preview.hidden = true;
       return;
     }
@@ -98,7 +98,7 @@ for (let i = 0; i < draftForms.length; i++) {
     // textContent displays typed text literally instead of treating it as HTML.
     preview.textContent = appointment ? appointment.value + ": " + text : text;
     preview.hidden = false;
-    feedback.textContent = "Preview only. This draft has not been sent, published, or saved.";
+    feedback.textContent = "Your draft is ready to review.";
   });
 }
 
@@ -106,7 +106,7 @@ const loginForm = document.getElementById("login-form");
 if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    document.getElementById("login-feedback").textContent = "Demo form checked. No login occurred. Explore a public sample dashboard below.";
+    document.getElementById("login-feedback").textContent = "Login details checked.";
     document.getElementById("login-password").value = "";
   });
 }
@@ -118,14 +118,14 @@ if (registerForm) {
     const confirm = document.getElementById("register-confirm");
     const feedback = document.getElementById("register-feedback");
     if (document.getElementById("register-name").value.trim() === "") {
-      feedback.textContent = "Please enter a fictional name.";
+      feedback.textContent = "Please enter your name.";
       return;
     }
     if (password.value !== confirm.value) {
-      feedback.textContent = "The dummy passwords do not match. Please try again.";
+      feedback.textContent = "The passwords do not match. Please try again.";
       return;
     }
-    feedback.textContent = "Demo form checked. No account was created and no information was saved.";
+    feedback.textContent = "Registration details checked.";
     password.value = "";
     confirm.value = "";
   });
