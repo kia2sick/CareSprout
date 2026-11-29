@@ -51,7 +51,8 @@
           Your next step toward more connected care.
         </p>
         <p class="notice">
-          Here's to feeling prepared, staying connected, and growing through your care journey. We're glad you're here!
+          Front-end demo: use a fictional email and dummy password. These forms check
+          input only; no login occurs, no account is created, and nothing is saved.
         </p>
       </div>
       <div class="two-grid">
@@ -64,7 +65,7 @@
             <label for="login-email">
               Email
             </label>
-            <input id="login-email" name="email" type="email" autocomplete="off" required placeholder="alex@example.com">
+            <input id="login-email" name="email" type="email" autocomplete="off" required maxlength="254" placeholder="alex@example.com">
             <label for="login-password">
               Password
             </label>
@@ -85,15 +86,22 @@
             <label for="register-name">
               Full name
             </label>
-            <input id="register-name" name="name" autocomplete="off" required maxlength="80">
+            <input id="register-name" name="name" autocomplete="off" required minlength="2" maxlength="80" pattern=".*\S.*" title="Enter a name with at least two characters, not just spaces." aria-describedby="register-name-help">
+            <p id="register-name-help" class="fine">
+              Use a fictional name, at least two characters. Accents, hyphens, and apostrophes are welcome.
+            </p>
             <label for="register-email">
               Email
             </label>
-            <input id="register-email" name="email" type="email" autocomplete="off" required placeholder="alex@example.com">
+            <input id="register-email" name="email" type="email" autocomplete="off" required maxlength="254" placeholder="alex@example.com">
             <label for="register-password">
               Password · at least 8 characters
             </label>
-            <input id="register-password" name="password" type="password" autocomplete="off" minlength="8" required>
+            <input id="register-password" name="password" type="password" autocomplete="off" minlength="8" required aria-describedby="register-password-help">
+            <p id="register-password-help" class="fine">
+              Use a dummy password with at least 8 characters, including a non-space character.
+              This is a demo input rule, not a complete password security policy.
+            </p>
             <label for="register-confirm">
               Confirm password
             </label>

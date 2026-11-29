@@ -1,32 +1,94 @@
-CareSprout — Grow with care.
+﻿CareSprout — patient-first front-end skeleton
 
 RUN
-Open index.html in a browser, or use VS Code Live Server.
-No installation, framework, or build command is required.
+Open index.html in a browser or use VS Code Live Server. No dependencies or build
+step. Use fictional data only. All data changes disappear on reload.
 
 FILES
-index.html      Landing page and links to care spaces.
-account.html    Login and registration forms.
-patient.html    Appointment selections, preparation checklist, and message drafts.
-team.html       Day schedule, preparation notes, and reply drafts.
-styles.css      Shared appearance and responsive layouts.
-script.js       Shared form interactions, loaded with defer.
-backups/browser-check.html  Browser verification helper; open with Live Server.
-backups/        Earlier source snapshots, kept as historical copies.
+index.html      Public landing page.
+patient.html    Appointment tracker, preparation, questions, notes, optional inbox.
+patient.js      Patient tracker, visit-specific tasks/notes, and filters.
+script.js       Existing personal question list, account checks, and draft previews.
+styles.css      Shared appearance, responsive layouts, and forms.
+account.html    Demo login and registration; no actual accounts or login.
+team.html       Smaller supporting care-team demonstration; not synchronized.
+backups/        Historical copies, including an old browser check helper.
 
-WORK IN PROGRESS
-The current implementation runs in the browser. Forms validate input and show
-selected appointment details or draft text. The checklist updates immediately.
-Server-side authentication, account creation, appointment booking, message
-delivery, storage, access controls, and cross-page synchronization are not
-implemented. Reloading clears interactive changes; browser form restoration
-can vary. The day schedule is static. This is not yet a deployed care service.
+PATIENT FEATURES
+1. Appointment tracker: add details for visits already booked with a clinic.
+   View, edit, mark cancelled, or undo the cancellation mark. The tracker never
+   books, reschedules, or cancels a real clinic appointment. Dates can be past
+   or future (2000–2100); time is recorded in the clinic's local time.
+2. Preparation: choose a recorded visit, add tasks, mark complete, and remove.
+   Each visit has its own task array. These are patient-entered reminders or
+   clinic instructions the patient copies, not generated medical guidance.
+3. Questions: the existing general list supports add/edit/remove/answered status.
+   It is independent of the appointment selector for now and is never sent.
+4. Personal notes: choose a visit, write takeaways and follow-up text, then use
+   Keep notes on this page. You can update or clear both fields and submit again.
+   Submit before switching visits or updating tracker records to keep edits in
+   memory. Follow-up tasks are plain text; no reminders or clinical records.
+5. Filters: all/upcoming/past/marked-cancelled visits; all/unfinished tasks.
+   Date filters use the device's current calendar date, not a UTC timestamp.
+   Today's appointments count as upcoming regardless of their time.
 
-CHECKING THE SITE
-Use Live Server to open backups/browser-check.html for layout and interaction
-checks. Also follow navigation, resize the pages, and test forms by keyboard.
-The check page must actually be run before claiming its checks passed.
+HOW PATIENT.JS WORKS
+appointments is a plain array of objects. Each object has doctor, date, time,
+location, cancelled, tasks, notes, and followUp values. Two fictional records
+show the structure. editingAppointment = -1 means adding; otherwise it holds
+an array index. The selected-visit dropdown also holds an appointment index.
+There is no permanent ID system yet because tracker entries are not deleted.
 
-NEXT DEVELOPMENT STEP
-Add server-side accounts, validation, access controls, persistent appointments,
-and messaging. Product wording on the pages does not implement these features.
+showAppointments displays entries matching the filter. showVisitOptions builds
+the selected-visit dropdown. showTasks builds checkboxes for that visit only.
+showSelectedVisit loads the selected visit's tasks and notes. showNotePreviews
+shows the submitted notes. Small addText/addButton helpers avoid repeating DOM
+creation. Text uses textContent so typed HTML is shown literally.
+
+Events remain basic: submit + preventDefault for forms, click for buttons,
+change for dropdowns/checkboxes, and the earlier focus/keyboard events for
+questions. HTML required/type/minlength/maxlength/pattern does native validation.
+JavaScript checks whitespace, lengths, and password matching, with error focus.
+Names allow accents and punctuation. Simple regexes normalize name whitespace
+and check that dummy passwords aren't all spaces; passwords are never trimmed.
+HTML type=email checks format, not ownership or whether an address exists.
+
+CURRENT LIMITS / NEXT STEPS
+No backend, authentication, authorization, persistence, real booking, medical
+advice, message delivery, notifications, or synchronization exists. All pages
+are public demos. Drafts and tracker records exist only in this browser page.
+Date filtering is a simple calendar-date comparison, not timezone-aware booking.
+The doctor page and optional inbox are supporting placeholders, not prerequisites
+for patients to use their tracker. Account feedback explicitly says it is a demo.
+
+Next: add server-side accounts, hashed passwords, sessions, and file/JSON storage.
+Validate every request independently on the server and check record ownership.
+Then link questions to visits if desired. Browser validation is not security.
+This skeleton does not satisfy the complete final course rubric yet.
+
+VERIFICATION
+Static checks: local links/anchors, unique IDs, labels/descriptions, JS element
+references, and patient.js loading with defer. Browser execution and rendered
+phone appearance have not been verified in this environment. Existing responsive
+styles stack the card columns at phone widths. The historical browser helper in
+backups targets the old booking/checklist UI and is no longer a current test.
+
+MANUAL REVIEW CHECKLIST
+- Add a fictional appointment; edit it and cancel an edit. Try empty/space-only
+  doctor/location and missing dates/times. Errors should not add tracker entries.
+- Mark a visit cancelled, filter cancelled entries, and undo the mark. This is
+  clearly a local mark; upcoming/past exclude cancelled entries.
+- Try upcoming/past/all filters. Dates are compared with today on your device;
+  the fixed sample dates may both become past later.
+- Select each visit; add/check/remove tasks. Other visits must remain unchanged.
+  Switch to unfinished; checked tasks disappear and the total stays correct.
+- Submit notes for one visit; switch away and back. Submitted notes stay in that
+  visit until reload. Empty submitted notes clear previews. Other visits differ.
+- Add/edit/mark answered/remove questions; Enter submits and Escape cancels edits.
+- Type <b>example</b> in tasks, questions, or notes: it should remain literal text.
+- Tab through controls and resize to phone width; confirm text wraps and buttons
+  are reachable. Reload to restore samples and clear your additions.
+- Check account validation and optional message previews on their existing pages.
+
+The original backup remains in backups/original-skeleton-2026-11-15/.
+This work has not been committed or pushed.

@@ -2,105 +2,133 @@
 // index.html has no JavaScript. Changes stay on the current page; no server or storage.
 
 // ==================================================
-// PATIENT.HTML — appointment choices and checklist
+// PATIENT.HTML — personal question list (no storage)
 // ==================================================
-// patient.html: doctor data for the Choose an appointment form.
-const doctors = {
-  duroseau: {
-    name: "Dr. Patricia Duroseau",
-    dates: [
-      { label: "November 20, 2026", times: ["10:00 a.m.", "2:00 p.m."] },
-      { label: "November 23, 2026", times: ["9:00 a.m.", "11:00 a.m."] }
-    ]
-  },
-  rivera: {
-    name: "Dr. Sam Rivera",
-    dates: [
-      { label: "November 24, 2026", times: ["9:30 a.m.", "1:30 p.m."] },
-      { label: "November 26, 2026", times: ["10:30 a.m.", "3:00 p.m."] }
-    ]
-  }
-};
-// patient.html: appointment dropdowns and selected-appointment feedback.
-// Skip this section on pages without the booking form.
-const bookingForm = document.getElementById("booking-form");
-if (bookingForm) {
-  // Keep references to the dropdowns and the feedback paragraph.
-  const doctorSelect = document.getElementById("doctor");
-  const dateSelect = document.getElementById("visit-date");
-  const timeSelect = document.getElementById("visit-time");
-  const bookingFeedback = document.getElementById("booking-feedback");
+const questionForm = document.getElementById("question-form");
+if (questionForm) {
+  const questions = [];
+  let editingIndex = -1; // -1 means the form adds a new question.
+  const questionInput = document.getElementById("question-text");
+  const questionList = document.getElementById("question-list");
+  const questionFeedback = document.getElementById("question-feedback");
+  const questionSubmit = document.getElementById("question-submit");
+  const questionCancel = document.getElementById("question-cancel");
 
-  // Rebuild the time dropdown for the currently selected doctor and date.
-  function updateTimes() {
-    // The doctor value is an object key; the date value is an array index.
-    const date = doctors[doctorSelect.value].dates[dateSelect.value];
-    // Remove old options before adding the new times.
-    timeSelect.textContent = "";
-    for (let i = 0; i < date.times.length; i++) {
-      // Create an option, set its value and visible text, then add it to the dropdown.
-      const option = document.createElement("option");
-      option.value = date.times[i];
-      option.textContent = date.times[i];
-      timeSelect.appendChild(option);
+  function updateQuestionCount() {
+    let answered = 0;
+    for (let i = 0; i < questions.length; i++) {
+      if (questions[i].answered) { answered++; }
     }
-    bookingFeedback.textContent = "";
+    document.getElementById("question-count").textContent = questions.length + " questions · " + answered + " answered";
+    document.getElementById("question-empty").hidden = questions.length > 0;
   }
 
-  // Rebuild the dates when a different doctor is selected.
-  function updateDates() {
-    const doctor = doctors[doctorSelect.value];
-    dateSelect.textContent = "";
-    for (let i = 0; i < doctor.dates.length; i++) {
-      const option = document.createElement("option");
-      // Store the array index as the value; show the readable date as the text.
-      option.value = i;
-      option.textContent = doctor.dates[i].label;
-      dateSelect.appendChild(option);
+  function resetQuestionEditor() {
+    editingIndex = -1;
+    questionInput.value = "";
+    questionSubmit.textContent = "Add question";
+    questionCancel.hidden = true;
+  }
+
+  // Rebuild the short list from the array after adding, editing, or removing.
+  function showQuestions() {
+    questionList.textContent = "";
+    for (let i = 0; i < questions.length; i++) {
+      const item = document.createElement("li");
+      const row = document.createElement("div");
+      row.className = "check-row";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = "question-answered-" + i;
+      checkbox.checked = questions[i].answered;
+      const label = document.createElement("label");
+      label.htmlFor = checkbox.id;
+      label.textContent = questions[i].text;
+      checkbox.addEventListener("change", function (event) {
+        // target is the checkbox that changed; checked is its new state.
+        questions[i].answered = event.target.checked;
+        updateQuestionCount();
+      });
+      row.appendChild(checkbox);
+      row.appendChild(label);
+      item.appendChild(row);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "button secondary small";
+      editButton.textContent = "Edit";
+      editButton.addEventListener("click", function () {
+        editingIndex = i;
+        questionInput.value = questions[i].text;
+        questionSubmit.textContent = "Save changes";
+        questionCancel.hidden = false;
+        questionFeedback.textContent = "Editing a question. Save your changes or cancel.";
+        questionInput.focus();
+      });
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "button secondary small";
+      removeButton.textContent = "Remove";
+      removeButton.addEventListener("click", function () {
+        // splice removes one array item. Reset editing because indices change.
+        questions.splice(i, 1);
+        resetQuestionEditor();
+        showQuestions();
+        questionFeedback.textContent = "Question removed. Any open edit was cancelled.";
+        questionInput.focus();
+      });
+      actions.appendChild(editButton);
+      actions.appendChild(removeButton);
+      item.appendChild(actions);
+      questionList.appendChild(item);
     }
-    // Refresh the times too, because the selected date has changed.
-    updateTimes();
+    updateQuestionCount();
   }
 
-  // Register callbacks: these run later when the visitor changes a selection.
-  doctorSelect.addEventListener("change", updateDates);
-  dateSelect.addEventListener("change", updateTimes);
-  // Clear the previous appointment summary when the chosen time changes.
-  timeSelect.addEventListener("change", function () { bookingFeedback.textContent = ""; });
-  // Show the selected details when the visitor submits; no booking is stored.
-  bookingForm.addEventListener("submit", function (event) {
-    // Keep submission on this page instead of reloading or navigating.
+  questionForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    const doctor = doctors[doctorSelect.value];
-    bookingFeedback.textContent = "Selected appointment: " + doctor.name + " · " + doctor.dates[dateSelect.value].label + " · " + timeSelect.value + " (Toronto).";
-  });
-  // Run once on page load to fill the initially empty date and time dropdowns.
-  updateDates();
-}
-
-// patient.html: preparation checklist, completion count, progress bar, and reset.
-const checklistForm = document.getElementById("checklist-form");
-if (checklistForm) {
-  const checks = checklistForm.querySelectorAll('input[type="checkbox"]');
-  // Count checked boxes, then update the text and progress bar.
-  function updateProgress() {
-    let completed = 0;
-    for (let i = 0; i < checks.length; i++) {
-      if (checks[i].checked) { completed++; }
+    const text = questionInput.value.trim();
+    if (text === "") {
+      questionFeedback.textContent = "Please write a question before adding it.";
+      questionInput.focus();
+      return;
     }
-    document.getElementById("checklist-count").textContent = completed + " of " + checks.length + " steps complete";
-    document.getElementById("checklist-progress").value = completed;
-  }
-  // Recount whenever a checkbox changes.
-  checklistForm.addEventListener("change", updateProgress);
-  checklistForm.addEventListener("reset", function (event) {
-    // Reset manually so the progress reads the cleared boxes immediately.
-    event.preventDefault();
-    for (let i = 0; i < checks.length; i++) { checks[i].checked = false; }
-    updateProgress();
+    // Check the length in JavaScript too, including text loaded by an Edit button.
+    if (text.length > 200) {
+      questionFeedback.textContent = "Please shorten your question to 200 characters or fewer.";
+      questionInput.focus();
+      return;
+    }
+    if (editingIndex === -1) {
+      questions.push({ text: text, answered: false });
+      questionFeedback.textContent = "Question added to this page only. It has not been saved or sent.";
+    } else {
+      questions[editingIndex].text = text;
+      questionFeedback.textContent = "Question updated on this page only.";
+    }
+    resetQuestionEditor();
+    showQuestions();
+    questionInput.focus();
   });
-  // Set the initial progress when the page loads.
-  updateProgress();
+
+  function cancelQuestionEdit() {
+    resetQuestionEditor();
+    questionFeedback.textContent = "Edit cancelled. Your original question is unchanged.";
+    questionInput.focus();
+  }
+  questionCancel.addEventListener("click", cancelQuestionEdit);
+  questionInput.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && editingIndex !== -1) {
+      event.preventDefault();
+      cancelQuestionEdit();
+    }
+  });
+  questionInput.addEventListener("focus", function () {
+    document.getElementById("question-help").textContent = "Press Enter to submit. While editing, press Escape to cancel. Nothing is saved yet.";
+  });
+  showQuestions();
 }
 
 // ==================================================
@@ -111,7 +139,14 @@ const loginForm = document.getElementById("login-form");
 if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    document.getElementById("login-feedback").textContent = "Login details checked.";
+    const password = document.getElementById("login-password");
+    // \S means a non-whitespace character. This checks input, not credentials.
+    if (!/\S/.test(password.value)) {
+      document.getElementById("login-feedback").textContent = "Please enter a dummy password, not just spaces.";
+      password.focus();
+      return;
+    }
+    document.getElementById("login-feedback").textContent = "Demo input checks passed. No login occurred.";
     document.getElementById("login-password").value = "";
   });
 }
@@ -123,16 +158,28 @@ if (registerForm) {
     const password = document.getElementById("register-password");
     const confirm = document.getElementById("register-confirm");
     const feedback = document.getElementById("register-feedback");
-    if (document.getElementById("register-name").value.trim() === "") {
-      feedback.textContent = "Please enter your name.";
+    const name = document.getElementById("register-name");
+    // \s+ matches one or more whitespace characters; g replaces every match.
+    // Normalize names only. Passwords must keep exactly what the user typed.
+    const cleanName = name.value.trim().replace(/\s+/g, " ");
+    if (cleanName.length < 2 || cleanName.length > 80) {
+      feedback.textContent = "Please enter a fictional name with 2 to 80 characters, not just spaces.";
+      name.focus();
+      return;
+    }
+    if (password.value.length < 8 || !/\S/.test(password.value)) {
+      feedback.textContent = "Please use a dummy password with at least 8 characters and at least one non-space character.";
+      password.focus();
       return;
     }
     // Stop here if the two password entries differ.
     if (password.value !== confirm.value) {
       feedback.textContent = "The passwords do not match. Please try again.";
+      confirm.focus();
       return;
     }
-    feedback.textContent = "Registration details checked.";
+    name.value = cleanName;
+    feedback.textContent = "Demo input checks passed. No account was created or saved.";
     // Clear both password fields after the checks succeed.
     password.value = "";
     confirm.value = "";
@@ -150,7 +197,8 @@ for (let i = 0; i < draftForms.length; i++) {
     // currentTarget is the form whose submit listener is running.
     const form = event.currentTarget;
     // Read the draft and remove spaces from its beginning and end.
-    const text = form.querySelector("textarea").value.trim();
+    const draftInput = form.querySelector("textarea");
+    const text = draftInput.value.trim();
     // data-feedback and data-preview in the HTML identify this form's output elements.
     const feedback = document.getElementById(form.dataset.feedback);
     const preview = document.getElementById(form.dataset.preview);
@@ -158,6 +206,13 @@ for (let i = 0; i < draftForms.length; i++) {
     if (text === "") {
       feedback.textContent = "Please write a message or preparation note to review.";
       preview.hidden = true;
+      draftInput.focus();
+      return;
+    }
+    if (text.length > draftInput.maxLength) {
+      feedback.textContent = "Please shorten your draft to " + draftInput.maxLength + " characters or fewer.";
+      preview.hidden = true;
+      draftInput.focus();
       return;
     }
     // Instruction forms include a patient selection; message forms do not.
