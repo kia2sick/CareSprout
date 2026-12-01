@@ -55,6 +55,27 @@
           Front-end demo with fictional data. Changes disappear on reload. Nothing is booked, cancelled with a clinic, sent, or permanently saved. Do not enter real personal or medical information.
         </p>
       </div>
+      <div class="dashboard-help">
+        <button id="help-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="dashboard-help-panel">
+          How do I use this space?
+        </button>
+        <aside id="dashboard-help-panel" class="card is-hidden" aria-labelledby="help-heading">
+          <h2 id="help-heading">
+            A little guidance
+          </h2>
+          <ol>
+            <li>Record a visit you have already booked with your clinic.</li>
+            <li>Select that visit to add preparation tasks and personal notes.</li>
+            <li>Keep questions in your general question list for your next conversation.</li>
+          </ol>
+          <p>
+            Submit notes before switching visits. All changes last only until you reload this page.
+          </p>
+        </aside>
+      </div>
+      <!-- This live region stays in the DOM so screen readers can announce updates. -->
+      <div id="action-notice" class="action-notice" role="status" aria-atomic="true">
+      </div>
       <!-- These links jump to sections within the patient page. -->
       <nav class="dashboard-nav" aria-label="Patient sections">
         <a href="#appointments">

@@ -92,3 +92,25 @@ MANUAL REVIEW CHECKLIST
 
 The original backup remains in backups/original-skeleton-2026-11-15/.
 This work has not been committed or pushed.
+
+DASHBOARD GUIDANCE AND ACTION NOTICES
+The How do I use this space? button toggles the is-hidden CSS class on a short
+help panel. display:none removes the closed panel from layout and accessibility
+navigation. aria-expanded tells assistive technology whether it is open.
+
+Successful tracker, preparation-task, and note submissions call showActionNotice.
+It updates textContent, adds is-visible, and uses setTimeout to hide the notice
+after five seconds. clearTimeout restarts the wait if another action occurs.
+CSS fixed positioning and z-index keep it visible above page content, while
+pointer-events:none lets clicks pass through. The persistent form feedback still
+contains the result after the temporary notice fades away.
+
+The notice uses opacity and transform transitions for a small fade/slide.
+Reduced-motion preferences disable movement. No interval, mouse-coordinate
+tracking, or animation loop is needed for these features.
+
+Manual checks: open/close guidance by mouse and Enter/Space; check button text
+and aria-expanded. Submit each of the three forms and confirm the notice appears
+for five seconds. Submit twice quickly: the newest notice gets its full timeout.
+Invalid forms must not show a success notice. Check a phone-sized window and
+reduced-motion mode. These browser checks have not yet been run here.

@@ -19,6 +19,30 @@ const taskFilter = document.getElementById("task-filter");
 const notesInput = document.getElementById("visit-notes");
 const followUpInput = document.getElementById("visit-follow-up");
 
+// Toggle a short guide using a CSS class; the button stays keyboard accessible.
+const helpToggle = document.getElementById("help-toggle");
+const helpPanel = document.getElementById("dashboard-help-panel");
+helpToggle.addEventListener("click", function () {
+  const opening = helpPanel.classList.contains("is-hidden");
+  helpPanel.classList.toggle("is-hidden");
+  helpToggle.setAttribute("aria-expanded", String(opening));
+  helpToggle.textContent = opening ? "Hide guidance" : "How do I use this space?";
+});
+
+// A newer action restarts the timer instead of letting an old timer hide it early.
+let noticeTimer;
+const actionNotice = document.getElementById("action-notice");
+function showActionNotice(message) {
+  clearTimeout(noticeTimer);
+  actionNotice.textContent = message;
+  actionNotice.classList.add("is-visible");
+  noticeTimer = setTimeout(function () {
+    actionNotice.classList.remove("is-visible");
+    actionNotice.textContent = "";
+  }, 5000);
+  // The full confirmation also stays beside the form after this notice disappears.
+}
+
 // These small helpers avoid repeating the same element creation steps.
 function addText(parent, tag, text) {
   const element = document.createElement(tag);
@@ -196,6 +220,7 @@ appointmentForm.addEventListener("submit", function (event) {
   showAppointments();
   showSelectedVisit();
   appointmentFeedback.textContent = "Tracker entry updated on this page only. No clinic booking was made or changed.";
+  showActionNotice("Tracker updated on this page only.");
 });
 document.getElementById("appointment-cancel-edit").addEventListener("click", function () {
   resetAppointmentEditor();
@@ -217,6 +242,7 @@ document.getElementById("task-form").addEventListener("submit", function (event)
   taskInput.value = "";
   showTasks();
   document.getElementById("task-feedback").textContent = "Task added to the selected visit on this page only.";
+  showActionNotice("Preparation task added on this page only.");
   taskInput.focus();
 });
 document.getElementById("notes-form").addEventListener("submit", function (event) {
@@ -231,6 +257,7 @@ document.getElementById("notes-form").addEventListener("submit", function (event
   appointment.followUp = followUpInput.value.trim();
   showNotePreviews();
   document.getElementById("notes-feedback").textContent = "Notes kept on this page only. Reloading will clear your changes.";
+  showActionNotice("Notes updated on this page only.");
 });
 showVisitOptions();
 showAppointments();
