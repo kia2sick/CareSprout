@@ -7,3 +7,9 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+
+# Local account records and test output
+instance/
+.coverage
+.pytest_cache/
+test_artifacts/

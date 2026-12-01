@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Your visit — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <a href="{{ url_for('patient') }}">← My care space</a>
+    <h1>{{ visit.doctor }}</h1>
+    <p>{{ visit.date }} · {{ visit.time }} · {{ visit.location }}</p>
+    <span class="pill">{{ 'Marked cancelled in your tracker' if visit.cancelled else 'Patient-recorded visit' }}</span>
+    <div class="actions">
+      <a class="button secondary" href="{{ url_for('edit_appointment', visit_id=visit.id) }}">Edit tracker entry</a>
+      <form method="post" action="{{ url_for('appointment_status', visit_id=visit.id) }}">
+        {{ csrf() }}
+        <input type="hidden" name="action" value="{{ 'restore' if visit.cancelled else 'cancel' }}">
+        <button class="button secondary" type="submit">{{ 'Undo cancellation mark' if visit.cancelled else 'Mark cancelled' }}</button>
+      </form>
+    </div>
+    <p class="fine">Times are recorded in the clinic's local time. Status changes here do not contact your clinic.</p>
+  </div>
+  <nav class="dashboard-nav" aria-label="Visit sections">
+    <a href="#preparation">Preparation</a>
+    <a href="#notes">Personal notes</a>
+  </nav>
+  <section id="preparation" class="dashboard-section">
+    <h2>Small steps, a calmer visit.</h2>
+    <p>Personal reminders or instructions you received from your clinic. CareSprout does not generate medical instructions.</p>
+    <div class="two-grid">
+      <form class="card" method="post" action="{{ url_for('add_task', visit_id=visit.id) }}" data-validate>
+        {{ csrf() }}
+        <fieldset>
+          <legend>Add a preparation task</legend>
+          <label for="task-text">Task · up to 200 characters</label>
+          <input id="task-text" name="text" required maxlength="200" value="{{ values.get('text', '') }}">
+          <button class="button" type="submit">Add task</button>
+          <p class="feedback" role="status"></p>
+        </fieldset>
+      </form>
+      <article class="card">
+        <h3>Your checklist</h3>
+        <label for="task-filter" class="js-only" hidden>Show tasks</label>
+        <select id="task-filter" hidden>
+          <option value="all">All tasks</option>
+          <option value="unfinished">Unfinished tasks</option>
+        </select>
+        <p id="task-count" role="status">{{ visit.tasks | selectattr('done') | list | length }} of {{ visit.tasks | length }} tasks complete</p>
+        <ul class="question-list">
+          {% for task in visit.tasks %}
+            <li class="task-item" data-done="{{ 'yes' if task.done else 'no' }}">
+              <p class="{{ 'completed-text' if task.done else '' }}">{{ task.text }}</p>
+              <div class="actions">
+                <form method="post" action="{{ url_for('change_task', visit_id=visit.id, task_id=task.id, action='toggle') }}">
+                  {{ csrf() }}
+                  <button class="button secondary small" type="submit">{{ 'Mark unfinished' if task.done else 'Mark complete' }}</button>
+                </form>
+                <form method="post" action="{{ url_for('change_task', visit_id=visit.id, task_id=task.id, action='delete') }}">
+                  {{ csrf() }}
+                  <button class="button secondary small" type="submit">Remove</button>
+                </form>
+              </div>
+            </li>
+          {% else %}
+            <li>No preparation tasks yet.</li>
+          {% endfor %}
+        </ul>
+      </article>
+    </div>
+  </section>
+  <section id="notes" class="dashboard-section">
+    <h2>What would you like to remember?</h2>
+    <p>These are your personal recollections, not an official medical record.</p>
+    <div class="two-grid">
+      <form class="card" method="post" action="{{ url_for('save_notes', visit_id=visit.id) }}" data-validate>
+        {{ csrf() }}
+        <fieldset>
+          <legend>Personal visit notes</legend>
+          <label for="visit-notes">My takeaways · up to 2000 characters</label>
+          <textarea id="visit-notes" name="notes" maxlength="2000">{{ values.get('notes', visit.notes) }}</textarea>
+          <label for="visit-follow-up">My follow-up tasks · up to 1000 characters</label>
+          <textarea id="visit-follow-up" name="follow_up" maxlength="1000">{{ values.get('follow_up', visit.follow_up) }}</textarea>
+          <button class="button" type="submit">Save personal notes</button>
+          <p class="feedback" role="status"></p>
+        </fieldset>
+      </form>
+      <article class="card">
+        <h3>Saved takeaways</h3>
+        <p class="personal-text">{{ visit.notes or 'No personal takeaways yet.' }}</p>
+        <h3>Saved follow-up tasks</h3>
+        <p class="personal-text">{{ visit.follow_up or 'No follow-up tasks yet.' }}</p>
+        <p class="fine">Save edits before leaving this page. Clear a field and save to remove its saved text.</p>
+      </article>
+    </div>
+  </section>
+  <section class="dashboard-section">
+    <details class="card">
+      <summary>Delete this tracker entry</summary>
+      <p>This permanently deletes its preparation tasks and personal notes too. It does not cancel a clinic appointment.</p>
+      <form method="post" action="{{ url_for('delete_appointment', visit_id=visit.id) }}">
+        {{ csrf() }}
+        <button class="button secondary" type="submit">Delete entry and its tasks and notes</button>
+      </form>
+    </details>
+  </section>
+{% endblock %}

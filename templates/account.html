@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Your account — CareSprout{% endblock %}
+{% block main_class %}wrap account-main{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <p class="eyebrow">A SPACE FOR YOUR CARE</p>
+    <h1>Welcome to CareSprout.</h1>
+    <p>Your visits, preparation, and personal notes in one place.</p>
+    <p class="notice">Use your account to keep track of visits, preparation tasks, and notes.</p>
+  </div>
+  <div class="two-grid">
+    <form id="login-form" class="card" method="post" action="{{ url_for('login') }}" data-validate>
+      {{ csrf() }}
+      <fieldset>
+        <legend>Log in</legend>
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" required maxlength="254" autocomplete="username" value="{{ values.get('login_email', '') }}">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+        <button class="button" type="submit">Log in</button>
+        <p class="feedback" role="status"></p>
+      </fieldset>
+    </form>
+    <form id="register-form" class="card" method="post" action="{{ url_for('register') }}" data-validate>
+      {{ csrf() }}
+      <fieldset>
+        <legend>Create an account</legend>
+        <label for="register-name">Name · 2 to 80 characters</label>
+        <input id="register-name" name="name" required minlength="2" maxlength="80" autocomplete="name" value="{{ values.get('name', '') }}">
+        <label for="register-email">Email</label>
+        <input id="register-email" name="email" type="email" required maxlength="254" autocomplete="username" value="{{ values.get('email', '') }}">
+        <label for="register-password">Password · 8 to 128 characters</label>
+        <input id="register-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-help">
+        <p id="password-help" class="fine">Include at least one non-space character. Passwords are hashed before saving.</p>
+        <label for="register-confirm">Confirm password</label>
+        <input id="register-confirm" name="confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        <button class="button" type="submit">Create account</button>
+        <p class="feedback" role="status"></p>
+      </fieldset>
+    </form>
+  </div>
+{% endblock %}

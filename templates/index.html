@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}CareSprout — Feel ready. Stay connected.{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+
+      <!-- Main introduction, navigation links, and appointment illustration. -->
+      <section class="hero wrap">
+        <div>
+          <p class="eyebrow">
+            A LITTLE PREPARATION. BETTER CARE.
+          </p>
+          <h1>
+            Feel ready.
+            <br>
+            Stay connected.
+            <br>
+            <span>
+              Grow with care.
+            </span>
+          </h1>
+          <p class="lead">
+            A calmer way to keep track of your appointments, prepare your questions, and remember what comes next.
+          </p>
+          <div class="actions">
+            <a class="button" href="{{ url_for('patient') }}">
+              Explore your care space →
+            </a>
+            <a class="text-link" href="{{ url_for('team') }}">
+              For care teams ↗
+            </a>
+          </div>
+  
+        </div>
+        <!-- Static appointment illustration; these details are written in the HTML. -->
+        <aside class="preview" aria-label="Appointment preparation">
+          <div class="window-bar">
+            <span aria-hidden="true">
+          
+            </span>
+            <span>
+              YOUR NEXT STEP, MADE SIMPLE
+            </span>
+          </div>
+          <div class="preview-body">
+            <span class="pill">
+              A little peace of mind
+            </span>
+            <h2>
+              Good care starts
+              <br>
+              before you arrive.
+            </h2>
+            <div class="appointment-preview">
+              <span class="date-tile">
+                NOV
+                <strong>
+                  20
+                </strong>
+              </span>
+              <div>
+                <strong>
+                  A moment for your health
+                </strong>
+                <p>
+                  Dr. Patricia Duroseau · 10:00 a.m.
+                </p>
+                <span class="fine">
+                  Example visit
+                </span>
+              </div>
+            </div>
+            <p class="preview-step">
+              <span class="step-icon">✓</span> Review your appointment details
+            </p>
+            <p class="preview-step">
+              <span class="step-icon">✓</span> Write down your questions
+            </p>
+            <p class="preview-step">
+              <span class="step-icon">○</span> Keep your own visit notes
+            </p>
+            <blockquote>
+              “Preparation should not begin
+              <br>
+              in the waiting room.”
+            </blockquote>
+          </div>
+        </aside>
+      </section>
+      <!-- The Who we are link jumps to this section using #about. -->
+      <section id="about" class="about section wrap">
+        <p class="eyebrow">
+          WHO WE ARE
+        </p>
+        <h2>
+          A little less uncertainty.
+          <br>
+          A little more human.
+        </h2>
+        <p>
+          CareSprout is built around a simple idea: feeling prepared can make an appointment feel less overwhelming. We bring the details, next steps, and conversations into one quiet place.
+        </p>
+      </section>
+      <!-- Three feature cards link to sections on the patient page. -->
+      <section id="features" class="section wrap">
+        <div class="section-heading">
+          <h2>
+            Three small steps.
+            <br>
+            One connected experience.
+          </h2>
+          <p>
+            From making a plan to asking that last question.
+          </p>
+        </div>
+        <div class="three-grid">
+          <article class="card">
+            <span class="eyebrow">
+              01 / TRACK
+            </span>
+            <h3>
+              Keep your visits together.
+            </h3>
+            <p>
+              Record appointments you have booked with your clinic, then keep their details close at hand.
+            </p>
+            <a class="text-link" href="{{ url_for('patient', _anchor='appointments') }}">
+              Explore appointments →
+            </a>
+          </article>
+          <article class="card">
+            <span class="eyebrow">
+              02 / PREPARE
+            </span>
+            <h3>
+              Know what comes next.
+            </h3>
+            <p>
+              Keep personal reminders and instructions you received from your clinic close at hand.
+            </p>
+            <a class="text-link" href="{{ url_for('patient', _anchor='appointments') }}">
+              See the checklist →
+            </a>
+          </article>
+          <article class="card">
+            <span class="eyebrow">
+              03 / PREPARE
+            </span>
+            <h3>
+              Bring your questions along.
+            </h3>
+            <p>
+              Write your own questions before a visit and mark which ones were answered.
+            </p>
+            <a class="text-link" href="{{ url_for('patient', _anchor='questions') }}">
+              Build your question list →
+            </a>
+          </article>
+        </div>
+      </section>
+      <!-- Separate entry links for patients and care teams. -->
+      <section class="section wrap two-grid">
+        <article class="role-card">
+          <p class="eyebrow">
+            FOR PATIENTS
+          </p>
+          <h2>
+            Your visit, with a clearer path.
+          </h2>
+          <p>
+            Appointment details, manageable next steps, and your own questions and notes.
+          </p>
+          <a class="button" href="{{ url_for('patient') }}">
+            Open patient dashboard →
+          </a>
+        </article>
+        <article class="role-card sage">
+          <p class="eyebrow">
+            FOR CARE TEAMS
+          </p>
+          <h2>
+            A shared space for thoughtful care.
+          </h2>
+          <p>
+            Learn how patient preparation supports care. Team calendars and messaging are future features.
+          </p>
+          <a class="button secondary" href="{{ url_for('team') }}">
+            About the care-team side →
+          </a>
+        </article>
+      </section>
+    
+{% endblock %}

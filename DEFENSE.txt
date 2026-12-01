@@ -1,0 +1,84 @@
+﻿CareSprout defense guide
+
+THE MAIN CHANGE
+The old version kept JavaScript arrays in a tab. The new version sends normal
+HTML forms to Flask, validates them, and saves account-owned JSON records. The
+cream/sage CSS is preserved. Old files are in backups/pre-flask-2026-12-01/.
+
+EXPLAIN ONE REQUEST END TO END
+1. GET /appointments/new displays the form; the user must already be logged in.
+2. The HTML checks required fields and date/time types. JavaScript also rejects
+   spaces-only text, calls preventDefault on an error, and focuses the field.
+3. Valid input is POSTed normally. JavaScript must NOT prevent every submission.
+4. before_request checks login and the form's CSRF token.
+5. appointment_values independently checks strings, lengths, dates, and time.
+6. The route uses g.user['id'] as owner. It does not trust a user_id from a form.
+7. persist writes JSON. The route redirects to the new appointment's GET page.
+8. Jinja renders the saved data in the inherited layout. Refresh just repeats GET.
+
+FILES TO STUDY
+- app.py: start with appointment_values, new_appointment, owned_record, and
+  edit_appointment. Then study registration/login, prepare_request, and logout.
+- templates/base.html: {% block %} marks parts a child template can fill.
+  Child templates use {% extends %}. url_for builds links from route names.
+- templates/forms.html: a tiny macro avoids repeating the hidden CSRF input.
+- storage.py: load_data reads JSON; validate_data checks its structure;
+  save_data writes to a temporary file before replacing the old one.
+- static/app.js: addEventListener, form.value, textContent, hidden, and filter
+  conditions. Each page-specific control is checked before it is used.
+
+AUTHENTICATION VS AUTHORIZATION
+Authentication asks 'Who signed in?' Registration hashes a password using
+Werkzeug. Login checks the hash, clears the previous session, and stores the
+user's ID in a signed session cookie. Logout clears that session. The session
+cookie is signed, not encrypted: do not put private notes or passwords in it.
+
+Authorization asks 'May this user access this record?' owned_record looks for
+BOTH the requested ID and the signed-in user's ID. Knowing another record's
+URL is not enough. Task actions first check the parent appointment's ownership.
+Returning 404 also avoids revealing that another user's record exists.
+There are no doctor privileges today. The care-team page is informational.
+
+CSRF AND ESCAPING
+CSRF is an unwanted form submission using someone's login cookie. Each form
+includes a random token also held in the signed session; POSTs must match it.
+This is separate from input validation and from ownership checks.
+Jinja's escaping and textContent make typed tags appear as text instead of
+executing them. These protections are not a substitute for server validation.
+
+WHY AN APP FACTORY AND A LOCK?
+create_app returns a Flask app with its routes/config. Tests can create another
+app using a temporary data file and a test-only secret. The nested route
+functions use that app, a practical use of functions inside another function.
+The RLock is needed because the server has threads: without a lock, two requests
+could read the same JSON and overwrite each other's changes. It covers one
+process only. The atomic replace protects the old file if a new write fails.
+No database, ORM, custom class hierarchy, or JavaScript API framework is used.
+
+WHAT IS SAVED?
+Users, appointments, and questions are separate JSON lists. Appointments contain
+their tasks and notes. A UUID is a stable record ID; it is not an access token.
+Changing a date or cancelling a tracker mark never changes a clinic's system.
+Deleting a tracker entry removes its embedded preparation and notes too.
+
+SUGGESTED DEMO
+1. Register a fictional account and add an appointment.
+2. Edit its location; open preparation and add/complete a task.
+3. Save personal notes, refresh, and show they remain.
+4. Add/edit/mark answered a question and show a dashboard filter.
+5. Show an invalid date or password mismatch is handled clearly.
+6. Log in with a second account in another browser profile; the first account's
+   appointment URL must return 404, and its records must not appear.
+7. Explain the matching ownership code and a test in tests/test_app.py.
+
+POSSIBLE SMALL LIVE CHANGES
+- Change the task limit from 200 to 250 in both HTML and the server route.
+- Add a dashboard filter label or change its DOM count sentence.
+- Change the sage color variable in static/styles.css.
+- Explain why removing a client check doesn't remove the server check.
+
+LIMITATIONS TO BE HONEST ABOUT
+This is a single-process local course app. It has no doctor workflow, messaging,
+password recovery, email verification, login throttling, or full medical-record
+security review. Use fictional data. Review the complete README and tests and
+make your own changes before presenting any code you do not yet understand.

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}{{ 'Edit' if visit else 'Record' }} appointment — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <p class="eyebrow">YOUR APPOINTMENT TRACKER</p>
+    <h1>{{ 'Edit a recorded visit' if visit else 'Make room for your next visit.' }}</h1>
+    <p>Record a visit you booked with your clinic. Editing these details does not reschedule it at the clinic.</p>
+  </div>
+  <form class="card narrow-form" method="post" action="{{ url_for('edit_appointment', visit_id=visit.id) if visit else url_for('new_appointment') }}" data-validate>
+    {{ csrf() }}
+    <fieldset>
+      <legend>Appointment details</legend>
+      <label for="appointment-doctor">Doctor or clinic</label>
+      <input id="appointment-doctor" name="doctor" required maxlength="80" value="{{ values.get('doctor', '') }}">
+      <label for="appointment-date">Date</label>
+      <input id="appointment-date" name="date" type="date" required min="2000-01-01" max="2100-12-31" value="{{ values.get('date', '') }}">
+      <label for="appointment-time">Time · clinic local time</label>
+      <input id="appointment-time" name="time" type="time" required value="{{ values.get('time', '') }}">
+      <label for="appointment-location">Location</label>
+      <input id="appointment-location" name="location" required maxlength="120" value="{{ values.get('location', '') }}">
+      <div class="actions">
+        <button class="button" type="submit">Save tracker entry</button>
+        <a href="{{ url_for('appointment_detail', visit_id=visit.id) if visit else url_for('patient') }}">Cancel</a>
+      </div>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+{% endblock %}

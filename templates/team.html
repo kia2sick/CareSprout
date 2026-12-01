@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}For care teams — CareSprout{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <p class="eyebrow">FOR CARE TEAMS</p>
+    <h1>Prepared patients.<br>More thoughtful conversations.</h1>
+    <p>CareSprout currently focuses on the patient's own appointment tracker, preparation, questions, and notes.</p>
+    <article class="card">
+      <h2>A supporting role, still taking shape.</h2>
+      <p>Care-team calendars, instruction publishing, and messaging are future features. This page provides no patient records or care-team account access.</p>
+      <p>A future doctor account would only be allowed to access information explicitly associated with their assigned appointments. No doctor role is implemented in this version.</p>
+      <a class="button" href="{{ url_for('patient') }}">Open my patient care space</a>
+    </article>
+  </section>
+{% endblock %}
