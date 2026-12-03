@@ -60,7 +60,11 @@
     <div class="two-grid">
       {% for visit in visits %}
         <article class="card appointment-card" data-status="{{ 'cancelled' if visit.cancelled else ('past' if visit.date < today else 'upcoming') }}">
-          <span class="pill">{{ 'Marked cancelled' if visit.cancelled else ('Sample booking' if visit.provider_id else 'Patient-recorded visit') }}</span>
+          {% if visit.cancelled %}
+            <span class="pill">Marked cancelled</span>
+          {% elif not visit.provider_id %}
+            <span class="pill">Patient-recorded visit</span>
+          {% endif %}
           <h3>{{ visit.service or visit.doctor }}</h3>
           {% if visit.service %}<p>{{ visit.doctor }}</p>{% endif %}
           <p>For {{ profile_labels.get(visit.profile_id|default('self'), 'Care profile') }}</p>

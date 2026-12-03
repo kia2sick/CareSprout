@@ -18,6 +18,15 @@ PROVIDERS = {
     "nolan": "Dr. Rowan Nolan",
 }
 
+# These locations are fictional. Providers at the same site can offer different visits.
+CLINICS = {
+    "maple": {"name": "Maple Grove Clinic", "address": "12 Sprout Lane", "providers": ("patricia", "clinic", "quinn", "lab")},
+    "north": {"name": "North Grove Health Centre", "address": "40 Willow Garden Road", "providers": ("rivera", "ellis", "reyes")},
+    "west": {"name": "West Garden Clinic", "address": "8 Fern Walk", "providers": ("singh", "bennett")},
+    "lake": {"name": "Lakeside Medical Centre", "address": "25 Petal Way", "providers": ("park", "morgan", "nolan")},
+}
+PROVIDER_CLINICS = {provider: key for key, clinic in CLINICS.items() for provider in clinic["providers"]}
+
 # Each visit type lists the providers who offer it.
 SERVICES = {
     "Primary care": {

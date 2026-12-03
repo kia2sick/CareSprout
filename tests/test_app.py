@@ -251,11 +251,13 @@ class CareSproutTests(unittest.TestCase):
         from booking import available_slots
         slot = next(iter(available_slots([], ("patricia",))))
         form = {"service": "General checkup", "provider": "any", "slot": slot, "day": slot.split("/")[0]}
+        self.assertEqual(self.post("/book", dict(form, clinic="north")).status_code, 400)
         self.assertEqual(self.post("/book", dict(form, day="")).status_code, 400)
         self.assertEqual(self.post("/book", dict(form, day="2099-01-01")).status_code, 400)
         self.assertEqual(self.post("/book", dict(form, service="Bloodwork")).status_code, 400)
-        visit = self.post("/book", form)
+        visit = self.post("/book", dict(form, clinic="maple"))
         self.assertEqual(visit.status_code, 302)
+        self.assertIn(b"Maple Grove Clinic", self.client.get(visit.location).data)
         other = self.app.test_client()
         self.register("other@example.com", other)
         self.assertEqual(self.post("/book", form, other).status_code, 400)

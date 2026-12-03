@@ -219,6 +219,39 @@ header form, .actions form { margin:0; }
   padding-top:24px;
 }
 .booking-layout h2 { font-size:24px; }
+.clinic-map {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(48px,auto));
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:linear-gradient(90deg, transparent 48%, var(--paper) 48% 52%, transparent 52%),
+             linear-gradient(transparent 42%, var(--paper) 42% 58%, transparent 58%), var(--sage);
+}
+.clinic-pin {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  padding:6px 8px;
+  border:1px solid var(--green);
+  border-radius:8px;
+  background:var(--paper);
+  font-size:12px;
+  line-height:1.3;
+  text-decoration:none;
+}
+.clinic-pin:hover, .clinic-pin[aria-current="true"] { background:var(--green); color:white; }
+.pin-maple { grid-area:1 / 1; }
+.pin-north { grid-area:1 / 2; }
+.pin-west { grid-area:2 / 1; }
+.pin-lake { grid-area:2 / 2; }
+.clinic-list { list-style:none; padding:0; margin:12px 0 18px; font-size:14px; }
+.clinic-list li + li { margin-top:6px; }
+.clinic-list a[aria-current="true"] { font-weight:bold; }
 .tracker-link { margin-top:20px; }
 .next-visit { margin-bottom:24px; }
 .next-visit h2 { font-size:24px; }

@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from accounts import valid_email, valid_password
 from storage import data_lock, load_data, save_data
-from booking import PREPARATION, PROVIDERS, SERVICES, VISIT_GUIDES, available_slots, booking_days, slot_taken
+from booking import CLINICS, PREPARATION, PROVIDER_CLINICS, PROVIDERS, SERVICES, VISIT_GUIDES, available_slots, booking_days, slot_taken
 
 
 def create_app(test_config=None):
@@ -48,7 +48,7 @@ def create_app(test_config=None):
 
     @app.before_request
     def prepare_request():
-        # Static files do not need a session or a data-file read.
+        # check session and see whos logged in
         if request.endpoint == "static":
             return
         data_lock.acquire()
@@ -267,11 +267,15 @@ def create_app(test_config=None):
         service = fields.get("service", "")
         preference = fields.get("provider", "")
         profile_id = fields.get("profile_id", "self")
+        clinic_id = fields.get("clinic", "")
         providers = ()
         for group in SERVICES.values():
             if service in group:
                 providers = group[service]
                 break
+        clinic_options = {PROVIDER_CLINICS[provider] for provider in providers}
+        if clinic_id:
+            providers = tuple(provider for provider in providers if PROVIDER_CLINICS[provider] == clinic_id)
         valid_preference = preference == "any" or preference in providers
         eligible = providers if preference == "any" else (preference,)
         days = booking_days()
@@ -285,6 +289,7 @@ def create_app(test_config=None):
             selected = day_slots.get(fields.get("slot", ""))
             if selected and care_profile(g.user, profile_id) is not None:
                 _, day, time, provider = selected
+                clinic = CLINICS[PROVIDER_CLINICS[provider]]
                 reminders = ["Confirm the appointment time, location, and arrival instructions.",
                              "Bring your health card or any ID requested by the clinic.", *PREPARATION[service]]
                 if profile_id != "self":
@@ -294,7 +299,7 @@ def create_app(test_config=None):
                     "profile_id": profile_id,
                     "doctor": PROVIDERS[provider], "provider_id": provider,
                     "service": service, "date": day, "time": time,
-                    "location": "CareSprout sample clinic", "cancelled": False,
+                    "location": f"{clinic['name']} · {clinic['address']}", "cancelled": False,
                     "tasks": [{"id": uuid4().hex, "text": text, "done": False} for text in reminders],
                     "notes": "", "follow_up": "",
                 }
@@ -306,6 +311,8 @@ def create_app(test_config=None):
                      if care_profile(g.user, profile_id) else "Choose a care profile from your account.")
         return render_template("booking.html", groups=SERVICES, names=PROVIDERS, guides=VISIT_GUIDES,
                                service=service, providers=providers, preference=preference,
+                               clinics=CLINICS, clinic_options=clinic_options, clinic_id=clinic_id,
+                               provider_clinics=PROVIDER_CLINICS,
                                valid_preference=valid_preference, slots=slots, error=error,
                                profile_id=profile_id, calendar_days=calendar_days, open_days=open_days, day_slots=day_slots,
                                selected_day=selected_day), 400 if error else 200
@@ -526,7 +533,6 @@ def create_app(test_config=None):
             return redirect(url_for("patient"))
         legacy_provider = legacy_doctor()
         doctors = [user for user in g.data["users"] if user.get("provider_id")]
-        configured = bool(doctors or legacy_provider)
         error = None
         if request.method == "POST":
             email = request.form.get("email", "").strip().lower()
@@ -542,8 +548,8 @@ def create_app(test_config=None):
                     session["doctor_email"] = email
                     session.permanent = True
                     return redirect(url_for("doctor_dashboard"))
-            error = "Doctor email or password is incorrect." if configured else "Doctor sign-in is not configured."
-        return render_template("doctor_login.html", configured=configured, error=error), 400 if error else 200
+            error = "Email or password is incorrect."
+        return render_template("doctor_login.html", error=error), 400 if error else 200
 
     @app.get("/doctor")
     def doctor_dashboard():

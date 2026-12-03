@@ -1,0 +1,21 @@
+<p class="fine">Select a pin or a location below.</p>
+<nav class="clinic-map" aria-label="Fictional clinic map">
+  {% for id, clinic in clinics.items() if id in clinic_options %}
+    <a class="clinic-pin pin-{{ id }}" href="{{ url_for('book', service=service, profile_id=profile_id, clinic=id, _anchor='providers') }}"
+       aria-label="{{ clinic.name }}{% if id == clinic_id %}, selected{% endif %}"
+       {% if id == clinic_id %}aria-current="true"{% endif %}>
+      <span aria-hidden="true">●</span> {{ clinic.name }}
+    </a>
+  {% endfor %}
+</nav>
+<ul class="clinic-list" aria-label="Locations that offer this visit">
+  <li><a href="{{ url_for('book', service=service, profile_id=profile_id, _anchor='providers') }}"
+         {% if not clinic_id %}aria-current="true"{% endif %}>All locations</a></li>
+  {% for id, clinic in clinics.items() if id in clinic_options %}
+    <li>
+      <a href="{{ url_for('book', service=service, profile_id=profile_id, clinic=id, _anchor='providers') }}"
+         {% if id == clinic_id %}aria-current="true"{% endif %}>{{ clinic.name }}</a>
+      <span class="fine"> · {{ clinic.address }}</span>
+    </li>
+  {% endfor %}
+</ul>

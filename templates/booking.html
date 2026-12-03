@@ -5,7 +5,7 @@
   <div class="page-intro">
     <a href="{{ url_for('patient') }}">← Care Space</a>
     <h1>Book a visit</h1>
-    <p>Choose a visit type, provider, and time. The calendar uses fictional providers and sample availability. Reservations are saved in CareSprout only.</p>
+    <p>Choose a visit type, location, provider, and time. Locations, providers, and available times are fictional. Reservations are saved in CareSprout only.</p>
   </div>
   <div class="two-grid booking-layout">
     <section class="card">
@@ -27,11 +27,15 @@
         <button class="button secondary" type="submit">Show providers</button>
       </form>
       <div id="providers" class="booking-step">
-        <h2>2. Provider</h2>
+        <h2>2. Location and provider</h2>
+        {% if clinic_options %}
+          {% include "clinic_map.html" %}
+        {% endif %}
         {% if providers %}
           <form method="get" action="{{ url_for('book', _anchor='availability') }}">
             <input type="hidden" name="profile_id" value="{{ profile_id }}">
             <input type="hidden" name="service" value="{{ service }}">
+            <input type="hidden" name="clinic" value="{{ clinic_id }}">
             <label for="booking-provider">Provider for {{ service }}</label>
             <select id="booking-provider" name="provider">
               <option value="any">No preference</option>
@@ -42,7 +46,7 @@
             <button class="button secondary" type="submit">Show available dates</button>
           </form>
         {% else %}
-          <p>Choose a visit type to see who offers it.</p>
+          <p>{{ 'Choose a location that offers this visit.' if clinic_options else 'Choose a visit type to see locations and providers.' }}</p>
         {% endif %}
       </div>
     </section>
@@ -62,7 +66,7 @@
             {% elif day.isoformat() in open_days %}
               <a class="calendar-day" aria-label="{{ day.strftime('%A, %B %d, %Y') }}"
                  {% if day.isoformat() == selected_day %}aria-current="date"{% endif %}
-                 href="{{ url_for('book', service=service, provider=preference, profile_id=profile_id, day=day.isoformat(), _anchor='availability') }}">
+                 href="{{ url_for('book', service=service, clinic=clinic_id, provider=preference, profile_id=profile_id, day=day.isoformat(), _anchor='availability') }}">
                 {{ day.strftime('%b') }}<strong>{{ day.day }}</strong>
               </a>
             {% else %}
@@ -78,6 +82,7 @@
           <p>Booking for <strong>{{ profile_labels.get(profile_id, 'an unavailable profile') }}</strong></p>
           <input type="hidden" name="profile_id" value="{{ profile_id }}">
           <input type="hidden" name="service" value="{{ service }}">
+          <input type="hidden" name="clinic" value="{{ clinic_id }}">
           <input type="hidden" name="provider" value="{{ preference }}">
           <input type="hidden" name="day" value="{{ selected_day }}">
           <fieldset class="booking-times">
@@ -85,7 +90,9 @@
             {% for key, (label, day, time, provider) in day_slots.items() %}
               <label class="booking-time">
                 <input type="radio" name="slot" value="{{ key }}" required>
-                <span><strong>{{ time }}</strong> · {{ names[provider] }}</span>
+                <span><strong>{{ time }}</strong> · {{ names[provider] }}<br>
+                  <small>{{ clinics[provider_clinics[provider]].name }}</small>
+                </span>
               </label>
             {% endfor %}
           </fieldset>

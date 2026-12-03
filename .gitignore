@@ -1,11 +1,11 @@
-﻿# Future dependency folders and local secrets
+# Future dependency folders and local secrets
 node_modules/
 .venv/
 venv/
 __pycache__/
 .env
 .env.*
-!.env.example
+.caresprout-secret
 *.log
 
 # Local account records and test output
@@ -13,3 +13,7 @@ instance/
 .coverage
 .pytest_cache/
 test_artifacts/
+*.pyc
+*.key
+*.pem
+.DS_Store
