@@ -211,3 +211,98 @@ h1 { overflow-wrap:anywhere; }
 summary { cursor:pointer; font-weight:bold; }
 summary + p { margin-top:16px; }
 header form, .actions form { margin:0; }
+
+.booking-layout { align-items:start; }
+.booking-step {
+  border-top:1px solid var(--line);
+  margin-top:24px;
+  padding-top:24px;
+}
+.booking-layout h2 { font-size:24px; }
+.tracker-link { margin-top:20px; }
+.next-visit { margin-bottom:24px; }
+.next-visit h2 { font-size:24px; }
+.checklist-progress {
+  width:100%;
+  height:14px;
+  accent-color:var(--green);
+}
+.schedule-filter { align-items:end; gap:12px; }
+.schedule-filter select { margin-bottom:0; }
+.visit-guide h3 { font-size:16px; margin-bottom:2px; }
+.visit-guide-popup { position:relative; }
+.visit-guide-button {
+  border:0;
+  padding:4px 0;
+  background:none;
+  color:var(--green);
+  text-decoration:underline;
+}
+.visit-guide-panel {
+  position:absolute;
+  top:100%;
+  left:0;
+  z-index:10;
+  width:min(100%, 340px);
+  padding:16px;
+  box-shadow:0 8px 24px #0002;
+}
+.visit-guide-panel p:last-child { margin-bottom:0; }
+
+.booking-calendar {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:4px;
+  margin-bottom:20px;
+}
+.calendar-weekday, .calendar-day {
+  text-align:center;
+  font-size:12px;
+}
+.calendar-day {
+  display:grid;
+  align-content:center;
+  min-height:48px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  text-decoration:none;
+}
+.booking-calendar a { touch-action:manipulation; }
+a.calendar-day { background:var(--sage); }
+a.calendar-day:hover, a.calendar-day[aria-current="date"] {
+  background:var(--green);
+  color:white;
+}
+.calendar-unavailable { color:var(--muted); }
+.booking-times { margin-bottom:16px; }
+.booking-time {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  cursor:pointer;
+}
+.booking-time:has(input:checked) { background:var(--sage); }
+.booking-time input { width:auto; margin:0; accent-color:var(--green); }
+.appointment-heading { flex-wrap:wrap; }
+.appointment-heading .actions { margin:0; gap:10px; }
+.tour-section {
+  align-items:center;
+  padding-block:36px;
+  border-top:1px solid var(--line);
+  scroll-margin-top:16px;
+}
+.tour-preview { margin:0; background:var(--sage); }
+.tour-preview figcaption { margin-bottom:12px; }
+.tour-preview .appointment-preview { margin-bottom:0; }
+.tour-list { padding-left:0; list-style:none; }
+.tour-list li { padding-block:8px; border-top:1px solid var(--line); }
+.tour-preferences { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; }
+.tour-preferences dt { font-weight:600; }
+.tour-preferences dd { margin:0; overflow-wrap:anywhere; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:620px) {
+  .appointment-heading .actions { margin-top:12px; }
+}

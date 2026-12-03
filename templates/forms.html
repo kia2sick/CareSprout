@@ -1,3 +1,12 @@
 {% macro csrf() %}
   <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
 {% endmacro %}
+
+{% macro choose_profile(labels, selected='self') %}
+  <label for="visit-profile">Who is this visit for?</label>
+  <select id="visit-profile" name="profile_id" required>
+    {% for id, name in labels.items() %}
+      <option value="{{ id }}" {% if id == selected %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+{% endmacro %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "forms.html" import csrf with context %}
+{% from "forms.html" import csrf, choose_profile with context %}
 {% block title %}{{ 'Edit' if visit else 'Record' }} appointment — CareSprout{% endblock %}
 {% block content %}
   <div class="page-intro">
@@ -11,6 +11,10 @@
     {{ csrf() }}
     <fieldset>
       <legend>Appointment details</legend>
+      {% if not visit %}
+        {{ choose_profile(profile_labels, values.get('profile_id', 'self')) }}
+        <p><a href="{{ url_for('profiles', profile_id='self') }}">Manage care profiles</a></p>
+      {% endif %}
       <label for="appointment-doctor">Doctor or clinic</label>
       <input id="appointment-doctor" name="doctor" required maxlength="80" value="{{ values.get('doctor', '') }}">
       <label for="appointment-date">Date</label>

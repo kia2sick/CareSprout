@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Doctor sign-in — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <a href="{{ url_for('team') }}">← Care Teams overview</a>
+    <h1>Doctor sign-in</h1>
+    <p>Sign in with your provider account to review assigned appointments, share preparation instructions, and respond to patient messages.</p>
+  </div>
+  {% if configured %}
+    <form class="card narrow-form" method="post" action="{{ url_for('doctor_login') }}">
+      {{ csrf() }}
+      <label for="doctor-email">Email</label>
+      <input id="doctor-email" name="email" type="email" autocomplete="username" required maxlength="254">
+      <label for="doctor-password">Password</label>
+      <input id="doctor-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+      <button class="button" type="submit">Sign in</button>
+    </form>
+  {% else %}
+    <p class="notice">Provider sign-in hasn’t been set up for this site. Contact the person who manages this CareSprout installation.</p>
+  {% endif %}
+{% endblock %}

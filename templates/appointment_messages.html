@@ -1,0 +1,22 @@
+{% from "forms.html" import csrf with context %}
+<section id="messages" class="dashboard-section card">
+  <h2>Appointment messages</h2>
+  <p>Messages are shared with the assigned account in CareSprout. For real appointment changes or medical questions, contact your clinic directly.</p>
+  <ol class="question-list">
+    {% for message in visit.get('messages', []) %}
+      <li>
+        <strong>{{ visit.doctor if message.sender == 'doctor' else 'Patient' }}</strong>
+        <p class="personal-text">{{ message.text }}</p>
+      </li>
+    {% else %}
+      <li>No messages yet.</li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="{{ message_action }}">
+    {{ csrf() }}
+    <input type="hidden" name="action" value="reply">
+    <label for="visit-message">{{ message_label }}</label>
+    <textarea id="visit-message" name="message" required maxlength="1000">{{ draft|default('') }}</textarea>
+    <button class="button" type="submit">Send message</button>
+  </form>
+</section>

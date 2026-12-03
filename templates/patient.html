@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
-{% block title %}My care space — CareSprout{% endblock %}
+{% block title %}Care Space — CareSprout{% endblock %}
 {% block content %}
   <div class="page-intro">
     <p class="eyebrow">YOUR PATIENT SPACE</p>
@@ -8,6 +8,23 @@
     <p>Your recorded visits, next steps, and questions, together.</p>
     <p class="notice">Your entries are saved to your account. Contact your clinic directly to book, reschedule, or cancel a visit.</p>
   </div>
+  {% if next_visit %}
+    {% set unfinished = next_visit.tasks | rejectattr('done') | list | length %}
+    <section class="role-card sage next-visit" aria-labelledby="next-visit-heading">
+      <div>
+        <h2 id="next-visit-heading">Next appointment</h2>
+        <h3>{{ next_visit.service or next_visit.doctor }}</h3>
+        <p>{{ next_visit.date }} · {{ next_visit.time }} · {{ next_visit.location }}<br>
+        For {{ profile_labels.get(next_visit.profile_id|default('self'), 'Care profile') }}</p>
+        {% if next_visit.tasks %}
+          <p class="fine">{{ unfinished }} preparation {{ 'task' if unfinished == 1 else 'tasks' }} left</p>
+        {% else %}
+          <p class="fine">You can add preparation tasks on the visit page.</p>
+        {% endif %}
+      </div>
+      <a class="button" href="{{ url_for('appointment_detail', visit_id=next_visit.id) }}">Open next appointment</a>
+    </section>
+  {% endif %}
   <div class="dashboard-help">
     <button class="button secondary" type="button" data-toggle="dashboard-help-panel" aria-expanded="false" aria-controls="dashboard-help-panel" hidden>Show guidance</button>
     <aside id="dashboard-help-panel" class="card">
@@ -20,36 +37,39 @@
       <p>You can use this space without your doctor having a CareSprout account.</p>
     </aside>
   </div>
-  <nav class="dashboard-nav" aria-label="Patient sections">
+  <nav class="dashboard-nav" aria-label="On this page">
     <a href="#appointments">Appointments</a>
     <a href="#questions">Questions for my doctor</a>
   </nav>
   <section id="appointments" class="dashboard-section">
-    <div class="section-heading">
+    <div class="section-heading appointment-heading">
       <h2>Your appointment tracker</h2>
-      <a class="button" href="{{ url_for('new_appointment') }}">Record an appointment</a>
+      <div class="actions">
+        <a class="button" href="{{ url_for('book') }}">Book a visit</a>
+      </div>
     </div>
     <label for="appointment-filter" class="js-only" hidden>Show appointments</label>
     <select id="appointment-filter" hidden>
       <option value="all">All appointments</option>
-      <option value="upcoming">Upcoming dates</option>
-      <option value="past">Past dates</option>
+      <option value="upcoming" selected>Upcoming appointments</option>
+      <option value="past">Past appointments</option>
       <option value="cancelled">Marked cancelled</option>
     </select>
     <p class="fine">Dates are entered in the clinic's local time. Today's visits count as upcoming.</p>
-    <p id="appointment-count" role="status"></p>
+    <p id="appointment-count" role="status">{% if not visits %}No appointments yet. Book a visit to get your first preparation checklist.{% endif %}</p>
     <div class="two-grid">
       {% for visit in visits %}
         <article class="card appointment-card" data-status="{{ 'cancelled' if visit.cancelled else ('past' if visit.date < today else 'upcoming') }}">
-          <span class="pill">{{ 'Marked cancelled' if visit.cancelled else 'Patient-recorded visit' }}</span>
-          <h3>{{ visit.doctor }}</h3>
+          <span class="pill">{{ 'Marked cancelled' if visit.cancelled else ('Sample booking' if visit.provider_id else 'Patient-recorded visit') }}</span>
+          <h3>{{ visit.service or visit.doctor }}</h3>
+          {% if visit.service %}<p>{{ visit.doctor }}</p>{% endif %}
+          <p>For {{ profile_labels.get(visit.profile_id|default('self'), 'Care profile') }}</p>
           <p>{{ visit.date }} · {{ visit.time }}<br>{{ visit.location }}</p>
           <a class="text-link" href="{{ url_for('appointment_detail', visit_id=visit.id) }}">View preparation, notes, and details →</a>
         </article>
-      {% else %}
-        <p>No recorded visits yet. Add one to get started.</p>
       {% endfor %}
     </div>
+    <p class="tracker-link">Already arranged a visit? <a href="{{ url_for('new_appointment') }}">Record an appointment</a> to keep its details here.</p>
   </section>
   <section id="questions" class="dashboard-section">
     <h2>What would you like to ask?</h2>

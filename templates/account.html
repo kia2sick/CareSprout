@@ -4,10 +4,9 @@
 {% block main_class %}wrap account-main{% endblock %}
 {% block content %}
   <div class="page-intro">
-    <p class="eyebrow">A SPACE FOR YOUR CARE</p>
-    <h1>Welcome to CareSprout.</h1>
-    <p>Your visits, preparation, and personal notes in one place.</p>
-    <p class="notice">Use your account to keep track of visits, preparation tasks, and notes.</p>
+    <a href="{{ url_for('care_space') }}">← Care Space overview</a>
+    <h1>Sign in to Care Space</h1>
+    <p>Open your saved visits, or create an account to start organizing them.</p>
   </div>
   <div class="two-grid">
     <form id="login-form" class="card" method="post" action="{{ url_for('login') }}" data-validate>
@@ -32,7 +31,7 @@
         <input id="register-email" name="email" type="email" required maxlength="254" autocomplete="username" value="{{ values.get('email', '') }}">
         <label for="register-password">Password · 8 to 128 characters</label>
         <input id="register-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-help">
-        <p id="password-help" class="fine">Include at least one non-space character. Passwords are hashed before saving.</p>
+        <p id="password-help" class="fine">Include an uppercase letter, a number, and a symbol such as ! or #.</p>
         <label for="register-confirm">Confirm password</label>
         <input id="register-confirm" name="confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
         <button class="button" type="submit">Create account</button>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Care Space — CareSprout{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <h1>Care Space</h1>
+    <p class="lead">Find what you need for your next visit, whether you’re preparing for yourself or helping someone else.</p>
+  </section>
+  <section class="two-grid tour-section" aria-labelledby="care-space-preview">
+    <div>
+      <h2 id="care-space-preview">From booking to follow-up</h2>
+      <p>Choose a visit type, provider, and time in the sample calendar. Each booking starts with a checklist you can tailor to your visit.</p>
+      <p>Bring your questions, save personal notes, and check off next steps when you return. A family member’s visit and preferences stay under their own care profile.</p>
+    </div>
+    <figure class="card tour-preview">
+      <figcaption class="eyebrow">Appointment preview</figcaption>
+      <h3>Bloodwork</h3>
+      <p>9:30 a.m. · For Jamie</p>
+      <ul class="tour-list">
+        <li>Confirm the appointment time and location</li>
+        <li>Find the lab requisition</li>
+        <li>Review the instructions from your lab</li>
+      </ul>
+    </figure>
+  </section>
+  <section class="role-card sage">
+    <h2>Ready to get started?</h2>
+    <p>Sign in to see your visits or create a patient account.</p>
+    <a class="button" href="{{ url_for('account') }}">Sign in or create an account</a>
+  </section>
+{% endblock %}

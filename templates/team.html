@@ -1,15 +1,29 @@
 {% extends "base.html" %}
-{% block title %}For care teams — CareSprout{% endblock %}
+{% block title %}Care Teams — CareSprout{% endblock %}
 {% block content %}
   <section class="page-intro">
-    <p class="eyebrow">FOR CARE TEAMS</p>
-    <h1>Prepared patients.<br>More thoughtful conversations.</h1>
-    <p>CareSprout currently focuses on the patient's own appointment tracker, preparation, questions, and notes.</p>
-    <article class="card">
-      <h2>A supporting role, still taking shape.</h2>
-      <p>Care-team calendars, instruction publishing, and messaging are future features. This page provides no patient records or care-team account access.</p>
-      <p>A future doctor account would only be allowed to access information explicitly associated with their assigned appointments. No doctor role is implemented in this version.</p>
-      <a class="button" href="{{ url_for('patient') }}">Open my patient care space</a>
-    </article>
+    <h1>Care Teams</h1>
+    <p class="lead">Review the visits assigned to your account, share preparation instructions, and answer questions in the appointment thread.</p>
+  </section>
+  <section class="two-grid tour-section" aria-labelledby="team-preview">
+    <div>
+      <h2 id="team-preview">Before the visit</h2>
+      <p>Open a visit from your schedule to see its details and the patient’s care preferences. A preparation instruction you add appears on the patient’s checklist.</p>
+      <p>Replies stay in CareSprout alongside the visit. The schedule uses fictional providers and sample availability.</p>
+    </div>
+    <figure class="card tour-preview">
+      <figcaption class="eyebrow">Schedule preview</figcaption>
+      <h3>General checkup</h3>
+      <p>10:30 a.m. · CareSprout sample clinic</p>
+      <ul class="tour-list">
+        <li><strong>Preparation:</strong> Bring your appointment confirmation.</li>
+        <li><strong>Patient message:</strong> Where should I check in?</li>
+      </ul>
+    </figure>
+  </section>
+  <section class="role-card sage">
+    <h2>Ready to get started?</h2>
+    <p>Use your assigned provider account to open your schedule.</p>
+    <a class="button" href="{{ url_for('doctor_login') }}">Doctor sign-in</a>
   </section>
 {% endblock %}

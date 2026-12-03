@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Doctor schedule — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <p class="eyebrow">DOCTOR SCHEDULE</p>
+    <h1>{{ provider }}</h1>
+    <p>Upcoming visits assigned to you · Toronto time</p>
+  </div>
+  {% if dates %}
+    <form class="actions schedule-filter" method="get" action="{{ url_for('doctor_dashboard') }}">
+      <div>
+        <label for="schedule-date">Filter by date</label>
+        <select id="schedule-date" name="date">
+          <option value="">All upcoming dates</option>
+          {% for date in dates %}
+            <option value="{{ date }}" {% if date == selected_date %}selected{% endif %}>{{ date }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button secondary small" type="submit">Apply filter</button>
+      {% if selected_date %}<a href="{{ url_for('doctor_dashboard') }}">Clear filter</a>{% endif %}
+    </form>
+  {% endif %}
+  <section class="two-grid" aria-label="Assigned visits">
+    {% for visit in visits %}
+      <article class="card">
+        {% if visit.id in awaiting_reply %}
+          <p><a class="pill" href="{{ url_for('doctor_visit', visit_id=visit.id, _anchor='messages') }}">Patient message to review</a></p>
+        {% endif %}
+        <h2>{{ visit.service }}</h2>
+        <p><strong>{{ names[visit.id] }}</strong></p>
+        <p>{{ visit.date }} · {{ visit.time }}<br>{{ visit.location }}</p>
+        <a class="button secondary small" href="{{ url_for('doctor_visit', visit_id=visit.id) }}">Open visit</a>
+      </article>
+    {% else %}
+      <div class="card">
+        {% if selected_date %}
+          <h2>No upcoming visits on this date</h2>
+          <a href="{{ url_for('doctor_dashboard') }}">Show all upcoming visits</a>
+        {% else %}
+          <h2>No upcoming visits</h2>
+          <p>A visit appears here when a patient reserves a time with your provider account in CareSprout.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

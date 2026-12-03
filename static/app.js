@@ -15,6 +15,14 @@ for (let i = 0; i < forms.length; i++) {
       }
     }
     const confirm = form.querySelector("input[name='confirm']");
+    const newPassword = form.querySelector("#register-password");
+    if (newPassword && (!/[A-Z]/.test(newPassword.value) || !/[0-9]/.test(newPassword.value)
+        || !/[^\p{L}\p{N}\s]/u.test(newPassword.value))) {
+      event.preventDefault();
+      feedback.textContent = "Include an uppercase letter, a number, and a symbol.";
+      newPassword.focus();
+      return;
+    }
     if (confirm && confirm.value !== form.querySelector("input[name='password']").value) {
       event.preventDefault();
       feedback.textContent = "The passwords do not match.";
@@ -51,7 +59,12 @@ if (visitFilter) {
       cards[i].hidden = visitFilter.value !== "all" && cards[i].dataset.status !== visitFilter.value;
       if (!cards[i].hidden) { visible++; }
     }
-    document.getElementById("appointment-count").textContent = visible + " appointments shown";
+    const result = document.getElementById("appointment-count");
+    if (cards.length === 0) {
+      return; // Keep the empty state rendered by the template.
+    }
+    result.textContent = visible === 0 ? "No appointments match this filter. Try All appointments."
+      : visible + (visible === 1 ? " appointment shown" : " appointments shown");
   }
   visitFilter.addEventListener("change", filterVisits);
   filterVisits();
@@ -66,10 +79,35 @@ if (taskFilter) {
       tasks[i].hidden = taskFilter.value === "unfinished" && tasks[i].dataset.done === "yes";
       if (!tasks[i].hidden) { visible++; }
     }
-    document.getElementById("task-count").textContent = visible + " tasks shown (" + taskFilter.value + ")";
+    document.getElementById("task-filter-result").textContent = taskFilter.value === "all" ? ""
+      : visible === 0 ? "No unfinished tasks." : visible + (visible === 1 ? " unfinished task shown." : " unfinished tasks shown.");
   });
 }
 const labels = document.querySelectorAll(".js-only");
 for (let i = 0; i < labels.length; i++) { labels[i].hidden = false; }
 const error = document.getElementById("server-error");
 if (error) { error.focus(); }
+
+for (const guide of document.querySelectorAll(".visit-guide-popup")) {
+  const button = guide.querySelector("button");
+  const panel = guide.querySelector(".visit-guide-panel");
+  function showGuide(open) {
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  }
+  guide.addEventListener("pointerenter", function (event) {
+    if (event.pointerType === "mouse") { showGuide(true); }
+  });
+  guide.addEventListener("pointerleave", function (event) {
+    if (event.pointerType === "mouse") { showGuide(false); }
+  });
+  button.addEventListener("focus", function () { showGuide(true); });
+  button.addEventListener("blur", function () { showGuide(false); });
+  button.addEventListener("click", function () { showGuide(true); });
+  document.addEventListener("pointerdown", function (event) {
+    if (!guide.contains(event.target)) { showGuide(false); }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") { showGuide(false); }
+  });
+}

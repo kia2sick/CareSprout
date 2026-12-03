@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Care profiles — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <a href="{{ url_for('patient') }}">← Care Space</a>
+    <h1>Care profiles</h1>
+    <p>Manage preferences for yourself and the people you support. In CareSprout, the assigned provider account can see the preferences for the person on an upcoming booking.</p>
+  </div>
+  <nav class="dashboard-nav" aria-label="Care profiles">
+    {% for id, name in profile_labels.items() %}
+      <a href="{{ url_for('profiles', profile_id=id) }}" {% if current_id == id %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+  <div class="two-grid">
+    <form class="card" method="post" action="{{ url_for('profiles', profile_id=current_id|default('self')) }}">
+      {{ csrf() }}
+      <h2>Preferences for {{ selected.name }}</h2>
+      {% set saved = preferences|default({}) %}
+      <label for="care-language">Preferred language</label>
+      <input id="care-language" name="language" maxlength="80" value="{{ saved.get('language', '') }}">
+      <label for="care-accessibility">Accessibility needs</label>
+      <textarea id="care-accessibility" name="accessibility" maxlength="500">{{ saved.get('accessibility', '') }}</textarea>
+      <label for="care-instructions">Preferred instruction format</label>
+      <select id="care-instructions" name="instructions">
+        <option value="">No preference</option>
+        {% for option in ['Written', 'Verbal', 'Written and verbal'] %}
+          <option {% if saved.get('instructions') == option %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+      <button class="button" type="submit">Save preferences</button>
+    </form>
+    <form class="card" method="post" action="{{ url_for('add_profile') }}">
+      {{ csrf() }}
+      <h2>Add a family member</h2>
+      <label for="family-name">Name</label>
+      <input id="family-name" name="name" required maxlength="80">
+      <button class="button secondary" type="submit">Add care profile</button>
+    </form>
+  </div>
+{% endblock %}

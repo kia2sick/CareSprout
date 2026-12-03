@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Confirm cancellation — CareSprout{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <h1>Cancel this appointment?</h1>
+    <div class="card narrow-form">
+      <h2>{{ visit.service or visit.doctor }}</h2>
+      <p>{{ visit.date }} · {{ visit.time }} · {{ visit.location }}</p>
+      {% if visit.provider_id %}
+        <p>Confirming will release this time slot in CareSprout. Your checklist and notes will stay with the cancelled visit.</p>
+      {% else %}
+        <p>This marks the visit cancelled in your tracker. Contact your clinic to cancel the appointment itself.</p>
+      {% endif %}
+      <form class="actions" method="post" action="{{ url_for('appointment_status', visit_id=visit.id) }}">
+        {{ csrf() }}
+        <a class="button secondary" href="{{ url_for('appointment_detail', visit_id=visit.id) }}">Keep appointment</a>
+        <button class="button" name="action" value="cancel" type="submit">Confirm cancellation</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

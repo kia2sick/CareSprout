@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf, choose_profile with context %}
+{% block title %}Book a visit — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <a href="{{ url_for('patient') }}">← Care Space</a>
+    <h1>Book a visit</h1>
+    <p>Choose a visit type, provider, and time. The calendar uses fictional providers and sample availability. Reservations are saved in CareSprout only.</p>
+  </div>
+  <div class="two-grid booking-layout">
+    <section class="card">
+      <h2>1. Visit details</h2>
+      <form method="get" action="{{ url_for('book', _anchor='providers') }}">
+        {{ choose_profile(profile_labels, profile_id) }}
+        <p><a href="{{ url_for('profiles', profile_id='self') }}">Add a family member or manage care preferences</a></p>
+        <label for="booking-service">Appointment type</label>
+        <select id="booking-service" name="service" required>
+          <option value="">Choose a visit type</option>
+          {% for group, services in groups.items() %}
+            <optgroup label="{{ group }}">
+              {% for option in services %}
+                <option value="{{ option }}" {% if option == service %}selected{% endif %}>{{ option }}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+        <button class="button secondary" type="submit">Show providers</button>
+      </form>
+      <div id="providers" class="booking-step">
+        <h2>2. Provider</h2>
+        {% if providers %}
+          <form method="get" action="{{ url_for('book', _anchor='availability') }}">
+            <input type="hidden" name="profile_id" value="{{ profile_id }}">
+            <input type="hidden" name="service" value="{{ service }}">
+            <label for="booking-provider">Provider for {{ service }}</label>
+            <select id="booking-provider" name="provider">
+              <option value="any">No preference</option>
+              {% for provider in providers %}
+                <option value="{{ provider }}" {% if preference == provider %}selected{% endif %}>{{ names[provider] }}</option>
+              {% endfor %}
+            </select>
+            <button class="button secondary" type="submit">Show available dates</button>
+          </form>
+        {% else %}
+          <p>Choose a visit type to see who offers it.</p>
+        {% endif %}
+      </div>
+    </section>
+    <section class="card" id="availability">
+      <h2>3. Date and time</h2>
+      {% if slots %}
+        <p>Times are shown in Toronto time. Shaded dates can be selected.</p>
+      {% endif %}
+      {% if slots %}
+        <div class="booking-calendar" aria-label="Available appointment dates">
+          {% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+            <span class="calendar-weekday">{{ weekday }}</span>
+          {% endfor %}
+          {% for day in calendar_days %}
+            {% if day is none %}
+              <span aria-hidden="true"></span>
+            {% elif day.isoformat() in open_days %}
+              <a class="calendar-day" aria-label="{{ day.strftime('%A, %B %d, %Y') }}"
+                 {% if day.isoformat() == selected_day %}aria-current="date"{% endif %}
+                 href="{{ url_for('book', service=service, provider=preference, profile_id=profile_id, day=day.isoformat(), _anchor='availability') }}">
+                {{ day.strftime('%b') }}<strong>{{ day.day }}</strong>
+              </a>
+            {% else %}
+              <span class="calendar-day calendar-unavailable" aria-label="{{ day.strftime('%A, %B %d') }}, unavailable">{{ day.strftime('%b') }}<strong>{{ day.day }}</strong></span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if day_slots %}
+        {% set chosen_date = day_slots.values() | first %}
+        <form method="post" action="{{ url_for('book') }}">
+          {{ csrf() }}
+          <p>Booking for <strong>{{ profile_labels.get(profile_id, 'an unavailable profile') }}</strong></p>
+          <input type="hidden" name="profile_id" value="{{ profile_id }}">
+          <input type="hidden" name="service" value="{{ service }}">
+          <input type="hidden" name="provider" value="{{ preference }}">
+          <input type="hidden" name="day" value="{{ selected_day }}">
+          <fieldset class="booking-times">
+            <legend>Open times for {{ chosen_date[0] }}</legend>
+            {% for key, (label, day, time, provider) in day_slots.items() %}
+              <label class="booking-time">
+                <input type="radio" name="slot" value="{{ key }}" required>
+                <span><strong>{{ time }}</strong> · {{ names[provider] }}</span>
+              </label>
+            {% endfor %}
+          </fieldset>
+          <button class="button" type="submit">Save reservation</button>
+        </form>
+      {% elif slots %}
+        <p>Select an available date to see its times.</p>
+      {% elif valid_preference and providers %}
+        <p>No open slots in this window. Try a different provider.</p>
+      {% else %}
+        <p>Choose a visit type and provider to see open times.</p>
+      {% endif %}
+    </section>
+  </div>
+  <section class="dashboard-section" aria-labelledby="booking-guides-heading">
+    <h2 id="booking-guides-heading">What to expect at a visit</h2>
+    <div class="three-grid">
+      {% for category, (overview, duration, bring) in guides.items() %}
+        <article class="card visit-guide">
+          <h3>{{ category }}</h3>
+          <div class="visit-guide-popup">
+            <button class="visit-guide-button" type="button" aria-expanded="false" aria-controls="visit-guide-{{ loop.index }}" aria-label="I’m not sure what to expect: {{ category }}">
+              I’m not sure what to expect
+            </button>
+            <div class="visit-guide-panel card" id="visit-guide-{{ loop.index }}" hidden>
+              <p><strong>What happens:</strong> {{ overview }}</p>
+              <p><strong>Estimated time:</strong> {{ duration }}</p>
+              <p><strong>What to bring:</strong> {{ bring }}</p>
+              <p class="fine">Check with your clinic for visit-specific details.</p>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -3,27 +3,39 @@
 {% block title %}Your visit — CareSprout{% endblock %}
 {% block content %}
   <div class="page-intro">
-    <a href="{{ url_for('patient') }}">← My care space</a>
+    <a href="{{ url_for('patient') }}">← Care Space</a>
     <h1>{{ visit.doctor }}</h1>
+    <p>For {{ profile_labels.get(visit.profile_id|default('self'), 'Care profile') }}</p>
     <p>{{ visit.date }} · {{ visit.time }} · {{ visit.location }}</p>
-    <span class="pill">{{ 'Marked cancelled in your tracker' if visit.cancelled else 'Patient-recorded visit' }}</span>
+    <span class="pill">{{ 'Marked cancelled' if visit.cancelled else ('Sample booking' if visit.provider_id else 'Patient-recorded visit') }}</span>
+    {% if visit.provider_id %}
+      <p>{{ visit.service }} · Sample schedule only. To change the time, cancel and book another available time.</p>
+    {% endif %}
     <div class="actions">
-      <a class="button secondary" href="{{ url_for('edit_appointment', visit_id=visit.id) }}">Edit tracker entry</a>
-      <form method="post" action="{{ url_for('appointment_status', visit_id=visit.id) }}">
-        {{ csrf() }}
-        <input type="hidden" name="action" value="{{ 'restore' if visit.cancelled else 'cancel' }}">
-        <button class="button secondary" type="submit">{{ 'Undo cancellation mark' if visit.cancelled else 'Mark cancelled' }}</button>
-      </form>
+      {% if not visit.provider_id %}
+        <a class="button secondary" href="{{ url_for('edit_appointment', visit_id=visit.id) }}">Edit tracker entry</a>
+      {% endif %}
+      {% if visit.cancelled %}
+        <form method="post" action="{{ url_for('appointment_status', visit_id=visit.id) }}">
+          {{ csrf() }}
+          <button class="button secondary" name="action" value="restore" type="submit">Undo cancellation mark</button>
+        </form>
+      {% else %}
+        <a class="button secondary" href="{{ url_for('confirm_cancellation', visit_id=visit.id) }}">Cancel appointment</a>
+      {% endif %}
     </div>
-    <p class="fine">Times are recorded in the clinic's local time. Status changes here do not contact your clinic.</p>
+    <p class="fine">Visit time: {{ 'Toronto time' if visit.provider_id else 'clinic local time' }}. Contact your clinic directly to change a real appointment.</p>
   </div>
   <nav class="dashboard-nav" aria-label="Visit sections">
     <a href="#preparation">Preparation</a>
+    <a href="#visit_questions">Questions</a>
     <a href="#notes">Personal notes</a>
+    <a href="#follow_up_tasks">Follow-up tasks</a>
+    {% if visit.provider_id %}<a href="#messages">Messages</a>{% endif %}
   </nav>
   <section id="preparation" class="dashboard-section">
-    <h2>Small steps, a calmer visit.</h2>
-    <p>Personal reminders or instructions you received from your clinic. CareSprout does not generate medical instructions.</p>
+    <h2>Preparation checklist</h2>
+    <p>Use these reminders to get organized. Follow the preparation instructions from your own clinic or provider.</p>
     <div class="two-grid">
       <form class="card" method="post" action="{{ url_for('add_task', visit_id=visit.id) }}" data-validate>
         {{ csrf() }}
@@ -42,11 +54,19 @@
           <option value="all">All tasks</option>
           <option value="unfinished">Unfinished tasks</option>
         </select>
-        <p id="task-count" role="status">{{ visit.tasks | selectattr('done') | list | length }} of {{ visit.tasks | length }} tasks complete</p>
+        {% set total = visit.tasks | length %}
+        {% set completed = visit.tasks | selectattr('done') | list | length %}
+        {% if total %}
+          <p id="task-progress-label">{{ completed }} of {{ total }} {{ 'task' if total == 1 else 'tasks' }} completed</p>
+          <progress class="checklist-progress" max="{{ total }}" value="{{ completed }}" aria-labelledby="task-progress-label"></progress>
+          <p class="fine">{{ total - completed }} remaining</p>
+        {% endif %}
+        <p id="task-filter-result" role="status"></p>
         <ul class="question-list">
           {% for task in visit.tasks %}
             <li class="task-item" data-done="{{ 'yes' if task.done else 'no' }}">
               <p class="{{ 'completed-text' if task.done else '' }}">{{ task.text }}</p>
+              {% if task.added_by_doctor %}<p class="fine">From your provider</p>{% endif %}
               <div class="actions">
                 <form method="post" action="{{ url_for('change_task', visit_id=visit.id, task_id=task.id, action='toggle') }}">
                   {{ csrf() }}
@@ -57,6 +77,15 @@
                   <button class="button secondary small" type="submit">Remove</button>
                 </form>
               </div>
+              <details>
+                <summary>Edit task</summary>
+                <form method="post" action="{{ url_for('change_task', visit_id=visit.id, task_id=task.id, action='edit') }}">
+                  {{ csrf() }}
+                  <label for="edit-prep-{{ task.id }}">Preparation task</label>
+                  <input id="edit-prep-{{ task.id }}" name="text" value="{{ task.text }}" required maxlength="200">
+                  <button class="button secondary small" type="submit">Save task</button>
+                </form>
+              </details>
             </li>
           {% else %}
             <li>No preparation tasks yet.</li>
@@ -65,6 +94,14 @@
       </article>
     </div>
   </section>
+  {% with kind='visit_questions', heading='Questions for this visit', item_label='Question', done_label='Mark answered', undo_label='Mark unanswered', empty_label='No questions for this visit yet.' %}
+    {% include "visit_list.html" %}
+  {% endwith %}
+  {% if visit.provider_id %}
+    {% with message_action=url_for('patient_message', visit_id=visit.id), message_label='Message your assigned provider' %}
+      {% include "appointment_messages.html" %}
+    {% endwith %}
+  {% endif %}
   <section id="notes" class="dashboard-section">
     <h2>What would you like to remember?</h2>
     <p>These are your personal recollections, not an official medical record.</p>
@@ -75,7 +112,7 @@
           <legend>Personal visit notes</legend>
           <label for="visit-notes">My takeaways · up to 2000 characters</label>
           <textarea id="visit-notes" name="notes" maxlength="2000">{{ values.get('notes', visit.notes) }}</textarea>
-          <label for="visit-follow-up">My follow-up tasks · up to 1000 characters</label>
+          <label for="visit-follow-up">Follow-up notes · up to 1000 characters</label>
           <textarea id="visit-follow-up" name="follow_up" maxlength="1000">{{ values.get('follow_up', visit.follow_up) }}</textarea>
           <button class="button" type="submit">Save personal notes</button>
           <p class="feedback" role="status"></p>
@@ -84,16 +121,19 @@
       <article class="card">
         <h3>Saved takeaways</h3>
         <p class="personal-text">{{ visit.notes or 'No personal takeaways yet.' }}</p>
-        <h3>Saved follow-up tasks</h3>
-        <p class="personal-text">{{ visit.follow_up or 'No follow-up tasks yet.' }}</p>
+        <h3>Saved follow-up notes</h3>
+        <p class="personal-text">{{ visit.follow_up or 'No follow-up notes yet.' }}</p>
         <p class="fine">Save edits before leaving this page. Clear a field and save to remove its saved text.</p>
       </article>
     </div>
   </section>
+  {% with kind='follow_up_tasks', heading='Follow-up tasks', item_label='Task', done_label='Mark complete', undo_label='Mark unfinished', empty_label='No follow-up tasks yet.' %}
+    {% include "visit_list.html" %}
+  {% endwith %}
   <section class="dashboard-section">
     <details class="card">
       <summary>Delete this tracker entry</summary>
-      <p>This permanently deletes its preparation tasks and personal notes too. It does not cancel a clinic appointment.</p>
+      <p>This permanently deletes the visit and everything saved with it. Contact your clinic directly to cancel a real appointment.</p>
       <form method="post" action="{{ url_for('delete_appointment', visit_id=visit.id) }}">
         {{ csrf() }}
         <button class="button secondary" type="submit">Delete entry and its tasks and notes</button>

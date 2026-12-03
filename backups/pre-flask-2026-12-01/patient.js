@@ -1,6 +1,6 @@
-﻿// Patient-owned demo data. Arrays live in memory only; reload restores examples.
+// Patient-owned demo data. Arrays live in memory only; reload restores examples.
 const appointments = [
-  { doctor: "Dr. Patricia Duroseau", date: "2026-12-08", time: "10:00", location: "Demo clinic, room 204", cancelled: false,
+  { doctor: "Dr. Avery Holloway", date: "2026-12-08", time: "10:00", location: "Demo clinic, room 204", cancelled: false,
     tasks: [{ text: "Check the clinic address", done: false }], notes: "", followUp: "" },
   { doctor: "Dr. Sam Rivera", date: "2026-11-20", time: "14:00", location: "Demo clinic, room 102", cancelled: false,
     tasks: [], notes: "Example: I asked the questions on my list.", followUp: "Example: check the date of my next visit." }

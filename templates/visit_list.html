@@ -1,0 +1,35 @@
+{% from "forms.html" import csrf with context %}
+<section id="{{ kind }}" class="dashboard-section card">
+  <h2>{{ heading }}</h2>
+  <form method="post" action="{{ url_for('update_visit_list', visit_id=visit.id, kind=kind) }}">
+    {{ csrf() }}
+    <label for="{{ kind }}-new">{{ item_label }} for this visit</label>
+    <input id="{{ kind }}-new" name="text" required maxlength="200">
+    <button class="button" type="submit" name="action" value="add">Add {{ item_label|lower }}</button>
+  </form>
+  <ul class="question-list">
+    {% for item in visit.get(kind, []) %}
+      <li>
+        <p class="{{ 'completed-text' if item.done else '' }}">{{ item.text }}</p>
+        <form class="actions" method="post" action="{{ url_for('update_visit_list', visit_id=visit.id, kind=kind) }}">
+          {{ csrf() }}
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <button class="button secondary small" type="submit" name="action" value="toggle">{{ undo_label if item.done else done_label }}</button>
+          <button class="button secondary small" type="submit" name="action" value="delete">Remove</button>
+        </form>
+        <details>
+          <summary>Edit {{ item_label|lower }}</summary>
+          <form method="post" action="{{ url_for('update_visit_list', visit_id=visit.id, kind=kind) }}">
+            {{ csrf() }}
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <label for="edit-{{ item.id }}">{{ item_label }} text</label>
+            <input id="edit-{{ item.id }}" name="text" value="{{ item.text }}" required maxlength="200">
+            <button class="button secondary small" type="submit" name="action" value="edit">Save changes</button>
+          </form>
+        </details>
+      </li>
+    {% else %}
+      <li>{{ empty_label }}</li>
+    {% endfor %}
+  </ul>
+</section>

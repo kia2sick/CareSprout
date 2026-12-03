@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Assigned visit — CareSprout{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <a href="{{ url_for('doctor_dashboard') }}">← My schedule</a>
+    <h1>{{ visit.service }}</h1>
+    <p>{{ visit.date }} · {{ visit.time }} · {{ visit.location }}</p>
+    <p>Patient: {{ profile.name }}</p>
+  </div>
+  {% set has_preferences = preferences and preferences.values()|select|list %}
+  <nav class="dashboard-nav" aria-label="Visit sections">
+    {% if has_preferences %}<a href="#preferences">Care preferences</a>{% endif %}
+    <a href="#preparation">Preparation</a>
+    <a href="#messages">Messages</a>
+  </nav>
+  {% if has_preferences %}
+    <section id="preferences" class="card dashboard-section">
+      <h2>Patient care preferences</h2>
+      <dl>
+        {% if preferences.language %}<dt>Preferred language</dt><dd>{{ preferences.language }}</dd>{% endif %}
+        {% if preferences.accessibility %}<dt>Accessibility needs</dt><dd class="personal-text">{{ preferences.accessibility }}</dd>{% endif %}
+        {% if preferences.instructions %}<dt>Instruction format</dt><dd>{{ preferences.instructions }}</dd>{% endif %}
+      </dl>
+    </section>
+  {% endif %}
+  <section id="preparation" class="dashboard-section card">
+    <h2>Preparation instructions</h2>
+    <p>Patient checklist: {{ visit.tasks | selectattr('done') | list | length }} of {{ visit.tasks | length }} tasks complete.</p>
+    <ul>
+      {% for task in visit.tasks if task.added_by_doctor %}
+        <li>{{ task.text }} · {{ 'Complete' if task.done else 'To do' }}</li>
+      {% else %}
+        <li>No provider instructions yet.</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('doctor_visit', visit_id=visit.id) }}">
+      {{ csrf() }}
+      <input type="hidden" name="action" value="instruction">
+      <label for="visit-instruction">Add an instruction to the patient's checklist</label>
+      <input id="visit-instruction" name="message" required maxlength="200" value="{{ instruction_draft|default('') }}">
+      <button class="button" type="submit">Add instruction</button>
+    </form>
+  </section>
+  {% with message_action=url_for('doctor_visit', visit_id=visit.id), message_label='Reply to the patient' %}
+    {% include "appointment_messages.html" %}
+  {% endwith %}
+{% endblock %}

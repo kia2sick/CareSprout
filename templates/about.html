@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}What’s CareSprout? — CareSprout{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <h1>What’s CareSprout?</h1>
+    <p class="lead">CareSprout keeps the details you need for a visit in one place, from the first question you want to ask to the next step you want to remember.</p>
+    <div class="actions">
+      <a class="button" href="#plan">Explore the features ↓</a>
+      {% if g.doctor %}
+        <a class="button secondary" href="{{ url_for('doctor_dashboard') }}">Open my schedule</a>
+      {% else %}
+        <a class="button secondary" href="{{ url_for('care_space') }}">Open Care Space</a>
+      {% endif %}
+    </div>
+  </section>
+  <nav class="dashboard-nav" aria-label="Feature tour">
+    <a href="#plan">Plan a visit</a>
+    <a href="#prepare">Get ready</a>
+    <a href="#follow-up">Follow up</a>
+    <a href="#care-profiles">Care for someone else</a>
+  </nav>
+  <section id="plan" class="two-grid tour-section" aria-labelledby="plan-heading">
+    <div>
+      <h2 id="plan-heading">See what’s coming up</h2>
+      <p>Record an appointment you’ve already arranged, including the time and location. Open it from your dashboard when you need the details, or switch to past visits to find something you saved earlier.</p>
+      <p>You can also explore CareSprout’s booking calendar by visit type, provider, and date.</p>
+    </div>
+    <figure class="card tour-preview">
+      <figcaption class="eyebrow">Dashboard preview</figcaption>
+      <h3>Upcoming</h3>
+      <div class="appointment-preview">
+        <div class="date-tile">DEC <strong>14</strong></div>
+        <div><strong>General checkup</strong><p>10:30 a.m. · Community clinic</p><p>For me</p></div>
+      </div>
+    </figure>
+  </section>
+  <section id="prepare" class="two-grid tour-section" aria-labelledby="prepare-heading">
+    <div>
+      <h2 id="prepare-heading">Get ready at your own pace</h2>
+      <p>Start with the checklist for your visit type, then add or change reminders to fit what your clinic asked you to do. Keep questions beside the checklist so they’re easy to find during the visit.</p>
+    </div>
+    <figure class="card tour-preview">
+      <figcaption class="eyebrow">Visit page preview</figcaption>
+      <h3>Before your checkup</h3>
+      <ul class="tour-list">
+        <li><span aria-hidden="true">✓</span> <span class="sr-only">Complete:</span> Confirm the time and location</li>
+        <li><span aria-hidden="true">○</span> <span class="sr-only">To do:</span> Put your health card in your bag</li>
+        <li><span aria-hidden="true">○</span> <span class="sr-only">To do:</span> Write down your questions</li>
+      </ul>
+    </figure>
+  </section>
+  <section id="follow-up" class="two-grid tour-section" aria-labelledby="follow-up-heading">
+    <div>
+      <h2 id="follow-up-heading">Remember the next step</h2>
+      <p>After a visit, save what you want to remember and make a separate list of follow-up tasks you can check off. For bookings made in CareSprout, the assigned account can reply in the appointment thread and add checklist instructions.</p>
+    </div>
+    <figure class="card tour-preview">
+      <figcaption class="eyebrow">Follow-up preview</figcaption>
+      <h3>My next steps</h3>
+      <p>“I wrote down two questions to bring to my next visit.”</p>
+      <ul class="tour-list"><li><span aria-hidden="true">○</span> Add the next visit to my calendar</li></ul>
+    </figure>
+  </section>
+  <section id="care-profiles" class="two-grid tour-section" aria-labelledby="profiles-heading">
+    <div>
+      <h2 id="profiles-heading">Care for yourself and someone else</h2>
+      <p>Add a profile for a family member you support, then choose who each visit is for. Save language, accessibility, and instruction preferences once so they’re available for future visits in CareSprout.</p>
+    </div>
+    <figure class="card tour-preview">
+      <figcaption class="eyebrow">Care profile preview</figcaption>
+      <h3>Jamie’s preferences</h3>
+      <dl class="tour-preferences">
+        <dt>Language</dt><dd>French</dd>
+        <dt>Accessibility</dt><dd>Step-free entrance</dd>
+        <dt>Instructions</dt><dd>Written</dd>
+      </dl>
+    </figure>
+  </section>
+  <section class="role-card sage">
+    <h2>Ready to get started?</h2>
+    {% if g.doctor %}
+      <a class="button" href="{{ url_for('doctor_dashboard') }}">Open my schedule</a>
+    {% else %}
+      <p>Start by adding a visit or setting up a care profile.</p>
+      <a class="button" href="{{ url_for('patient' if g.user else 'account') }}">{{ 'Open Care Space' if g.user else 'Sign in or create an account' }}</a>
+    {% endif %}
+  </section>
+{% endblock %}

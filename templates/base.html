@@ -13,15 +13,22 @@
       <a class="brand" href="{{ url_for('home') }}">✳ CareSprout</a>
       <nav aria-label="Main navigation">
         <a href="{{ url_for('home') }}">Home</a>
-        <a href="{{ url_for('patient') }}">My care space</a>
-        <a href="{{ url_for('team') }}">Care teams</a>
-        {% if g.user %}
+        <a href="{{ url_for('about') }}">What’s CareSprout?</a>
+        {% if g.doctor %}
+          <a href="{{ url_for('doctor_dashboard') }}">My schedule</a>
+        {% elif g.user %}
+          <a href="{{ url_for('patient') }}">Care Space</a>
+          <a href="{{ url_for('book') }}">Book a visit</a>
+          <a href="{{ url_for('profiles', profile_id='self') }}">Care profiles</a>
+        {% else %}
+          <a href="{{ url_for('care_space') }}">Care Space</a>
+          <a href="{{ url_for('team') }}">Care Teams</a>
+        {% endif %}
+        {% if g.user or g.doctor %}
           <form method="post" action="{{ url_for('logout') }}">
             <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
             <button class="button secondary small" type="submit">Log out</button>
           </form>
-        {% else %}
-          <a href="{{ url_for('account') }}">Log in / Register</a>
         {% endif %}
       </nav>
     </header>

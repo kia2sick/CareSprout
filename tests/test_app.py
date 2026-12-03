@@ -3,9 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import create_app
+from create_doctor import create_doctor_account
 from storage import load_data
 
 
@@ -29,7 +30,7 @@ class CareSproutTests(unittest.TestCase):
 
     def register(self, email="alex@example.com", client=None):
         return self.post("/register", {"name": "Alex Example", "email": email,
-                                      "password": "fictional-password", "confirm": "fictional-password"}, client)
+                                      "password": "Fictional!234", "confirm": "Fictional!234"}, client)
 
     def visit(self):
         response = self.post("/appointments/new", {"doctor": "Dr. Example", "date": "2026-12-10",
@@ -38,7 +39,7 @@ class CareSproutTests(unittest.TestCase):
         return response.location
 
     def test_public_pages_and_private_redirect(self):
-        for path in ("/", "/account", "/team"):
+        for path in ("/", "/about", "/care-space", "/account", "/team"):
             self.assertEqual(self.client.get(path).status_code, 200)
         for path in ("/patient", "/appointments/new", "/appointments/unknown"):
             self.assertEqual(self.client.get(path).location, "/account")
@@ -49,13 +50,13 @@ class CareSproutTests(unittest.TestCase):
         self.assertEqual(response.location, "/patient")
         user = load_data(self.path)["users"][0]
         self.assertNotIn("password", user)
-        self.assertNotEqual(user["password_hash"], "fictional-password")
-        self.assertTrue(check_password_hash(user["password_hash"], "fictional-password"))
+        self.assertNotEqual(user["password_hash"], "Fictional!234")
+        self.assertTrue(check_password_hash(user["password_hash"], "Fictional!234"))
         self.assertEqual(self.client.get("/patient").status_code, 200)
         self.assertEqual(self.post("/logout").status_code, 302)
         self.assertEqual(self.client.get("/patient").location, "/account")
         fresh = create_app(self.config).test_client()
-        self.assertEqual(self.post("/login", {"email": "ALEX@example.com", "password": "fictional-password"}, fresh).status_code, 302)
+        self.assertEqual(self.post("/login", {"email": "ALEX@example.com", "password": "Fictional!234"}, fresh).status_code, 302)
         self.assertEqual(fresh.get("/patient").status_code, 200)
 
     def test_invalid_registration_does_not_write(self):
@@ -68,7 +69,7 @@ class CareSproutTests(unittest.TestCase):
         self.assertEqual(before, self.path.read_bytes())
 
     def test_registration_independent_checks(self):
-        base = {"name": "Renée O'Neil", "email": "test@example.com", "password": "fictional-password", "confirm": "fictional-password"}
+        base = {"name": "Renée O'Neil", "email": "test@example.com", "password": "Fictional!234", "confirm": "Fictional!234"}
         for key, value in (("email", "wrong"), ("password", "        "), ("confirm", "different"), ("name", "a")):
             values = dict(base)
             values[key] = value
@@ -105,6 +106,38 @@ class CareSproutTests(unittest.TestCase):
         self.assertEqual(self.post(path + "/delete").location, "/patient")
         self.assertEqual(self.client.get(path).status_code, 404)
         self.assertEqual(load_data(self.path)["appointments"], [])
+
+    def test_recorded_visit_edits_survive_logout_and_login(self):
+        self.register()
+        path = self.visit()
+        values = {"doctor": "Dr. Example", "date": "2099-12-12", "time": "11:00", "location": "Updated room 9"}
+        self.assertEqual(self.post(path + "/edit", values).status_code, 302)
+        self.post("/logout")
+        self.assertEqual(self.client.get(path).location, "/account")
+        fresh = create_app(self.config).test_client()
+        self.assertEqual(self.post("/login", {"email": "alex@example.com", "password": "Fictional!234"}, fresh).status_code, 302)
+        self.assertIn(b"Updated room 9", fresh.get("/patient").data)
+        self.assertIn(b"Updated room 9", fresh.get(path).data)
+
+    def test_cancelling_releases_slot_and_restore_cannot_overbook(self):
+        from booking import available_slots
+
+        self.register()
+        slot = next(iter(available_slots([], ("patricia",))))
+        form = {"service": "General checkup", "provider": "patricia", "slot": slot, "day": slot.split("/")[0]}
+        path = self.post("/book", form).location
+        self.assertIn(b"Open next appointment", self.client.get("/patient").data)
+        self.assertEqual(self.client.get(path + "/cancel").status_code, 200)
+        self.assertFalse(load_data(self.path)["appointments"][0]["cancelled"])
+        other = self.app.test_client()
+        self.register("other@example.com", other)
+        self.assertEqual(other.get(path + "/cancel").status_code, 404)
+        self.assertEqual(self.post("/book", form, other).status_code, 400)
+        self.assertEqual(self.post(path + "/status", {"action": "cancel"}).status_code, 302)
+        self.assertNotIn(b"Open next appointment", self.client.get("/patient").data)
+        self.assertEqual(self.post("/book", form, other).status_code, 302)
+        self.assertEqual(self.post(path + "/status", {"action": "restore"}).status_code, 302)
+        self.assertTrue(load_data(self.path)["appointments"][0]["cancelled"])
 
     def test_invalid_appointments_preserve_original_data(self):
         self.register()
@@ -208,6 +241,135 @@ class CareSproutTests(unittest.TestCase):
         response = self.client.get("/static/app.js")
         self.assertEqual(response.status_code, 200)
         response.close()
+
+    def test_mock_booking_and_doctor_schedule(self):
+        self.app.config.update(DOCTOR_EMAIL="doctor@example.com", DOCTOR_PROVIDER="patricia",
+                               DOCTOR_PASSWORD_HASH=generate_password_hash("fictional-doctor-password"))
+        self.register()
+        choices = self.client.get("/book", query_string={"service": "General checkup", "provider": "any"})
+        self.assertEqual(choices.status_code, 200)
+        from booking import available_slots
+        slot = next(iter(available_slots([], ("patricia",))))
+        form = {"service": "General checkup", "provider": "any", "slot": slot, "day": slot.split("/")[0]}
+        self.assertEqual(self.post("/book", dict(form, day="")).status_code, 400)
+        self.assertEqual(self.post("/book", dict(form, day="2099-01-01")).status_code, 400)
+        self.assertEqual(self.post("/book", dict(form, service="Bloodwork")).status_code, 400)
+        visit = self.post("/book", form)
+        self.assertEqual(visit.status_code, 302)
+        other = self.app.test_client()
+        self.register("other@example.com", other)
+        self.assertEqual(self.post("/book", form, other).status_code, 400)
+        lab_slot = next(iter(available_slots([], ("lab",))))
+        self.assertEqual(self.post("/book", {"service": "Bloodwork", "provider": "lab", "slot": lab_slot,
+                                            "day": lab_slot.split("/")[0]}, other).status_code, 302)
+        self.assertEqual(self.client.get("/doctor").location, "/doctor/login")
+        doctor = self.app.test_client()
+        self.assertEqual(self.post("/doctor/login", {"email": "doctor@example.com",
+                         "password": "fictional-doctor-password"}, doctor).location, "/doctor")
+        schedule = doctor.get("/doctor").data
+        self.assertIn(b"General checkup", schedule)
+        self.assertNotIn(b"Bloodwork", schedule)
+        self.assertIn(b"General checkup", doctor.get("/doctor", query_string={"date": form["day"]}).data)
+        self.assertIn(b"No upcoming visits on this date", doctor.get("/doctor?date=2099-01-01").data)
+        self.assertIn(b"what you would like to cover", self.client.get(visit.location).data)
+        message_path = visit.location + "/message"
+        doctor_path = "/doctor" + visit.location
+        self.assertEqual(self.post(message_path, {"message": "What should I bring?"}, other).status_code, 404)
+        self.assertEqual(self.post(message_path, {"message": "What should I bring?"}).status_code, 302)
+        self.assertIn(b"What should I bring?", doctor.get(doctor_path).data)
+        self.assertEqual(self.post(doctor_path, {"action": "instruction", "message": "Bring your appointment confirmation."}, doctor).status_code, 302)
+        self.assertEqual(self.post(doctor_path, {"action": "reply", "message": "Please check in at reception."}, doctor).status_code, 302)
+        patient_view = self.client.get(visit.location).data
+        self.assertIn(b"Bring your appointment confirmation.", patient_view)
+        self.assertIn(b"Please check in at reception.", patient_view)
+        self.assertEqual(doctor.get(visit.location).location, "/account")
+        self.assertEqual(self.post("/logout", client=doctor).status_code, 302)
+        self.assertEqual(doctor.get("/doctor").location, "/doctor/login")
+
+    def test_registration_requires_uppercase_number_and_symbol(self):
+        for password in ("lol123456", "lowercase123!", "NoNumber!", "NoSymbol123"):
+            response = self.post("/register", {"name": "Alex Example", "email": "alex@example.com",
+                                               "password": password, "confirm": password})
+            self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.register().status_code, 302)
+
+    def test_stored_doctors_sign_in_without_environment_credentials(self):
+        from booking import available_slots
+
+        self.app.config.update(DOCTOR_EMAIL="", DOCTOR_PASSWORD_HASH=None)
+        self.register()
+        create_doctor_account(self.path, "patricia", "avery@example.com", "Fictional!234")
+        create_doctor_account(self.path, "rivera", "rivera@example.com", "Fictional!234")
+        with self.assertRaises(ValueError):
+            create_doctor_account(self.path, "quinn", "alex@example.com", "Fictional!234")
+        with self.assertRaises(ValueError):
+            create_doctor_account(self.path, "patricia", "duplicate@example.com", "Fictional!234")
+        self.assertEqual(self.register("avery@example.com", self.app.test_client()).status_code, 400)
+
+        slot = next(iter(available_slots([], ("patricia",))))
+        visit = self.post("/book", {"service": "General checkup", "provider": "patricia",
+                                   "slot": slot, "day": slot.split("/")[0]}).location
+        doctor_path = "/doctor" + visit
+        avery = create_app(self.config).test_client()
+        credentials = {"email": "AVERY@example.com", "password": "Fictional!234"}
+        self.assertEqual(self.post("/login", credentials, avery).status_code, 400)
+        self.assertEqual(self.post("/doctor/login", credentials, avery).location, "/doctor")
+        self.assertEqual(avery.get(visit).location, "/account")
+        self.assertEqual(avery.get(doctor_path).status_code, 200)
+
+        rivera = self.app.test_client()
+        credentials["email"] = "rivera@example.com"
+        self.assertEqual(self.post("/doctor/login", credentials, rivera).location, "/doctor")
+        self.assertEqual(rivera.get(doctor_path).status_code, 404)
+        self.assertEqual(self.post(doctor_path, {"action": "reply", "message": "Example"}, rivera).status_code, 404)
+        self.assertNotIn(b"General checkup", rivera.get("/doctor").data)
+
+    def test_visit_questions_and_follow_up_are_private_and_visit_specific(self):
+        self.register()
+        visit = self.visit()
+        second = self.visit()
+        for kind in ("visit_questions", "follow_up_tasks"):
+            path = visit + "/lists/" + kind
+            self.assertEqual(self.post(path, {"action": "add", "text": "Fictional companion item"}).status_code, 302)
+            item = load_data(self.path)["appointments"][0][kind][0]
+            self.assertEqual(self.post(path, {"action": "edit", "item_id": item["id"], "text": "Updated companion item"}).status_code, 302)
+            self.assertEqual(self.post(path, {"action": "toggle", "item_id": item["id"]}).status_code, 302)
+            self.assertTrue(load_data(self.path)["appointments"][0][kind][0]["done"])
+            self.assertIn(b"Updated companion item", self.client.get(visit).data)
+            self.assertNotIn(b"Updated companion item", self.client.get(second).data)
+            other = self.app.test_client()
+            self.register(kind + "@example.com", other)
+            self.assertEqual(self.post(path, {"action": "delete", "item_id": item["id"]}, other).status_code, 404)
+            self.assertEqual(self.post(path, {"action": "delete", "item_id": item["id"]}).status_code, 302)
+            self.assertEqual(load_data(self.path)["appointments"][0][kind], [])
+
+    def test_family_booking_shares_only_selected_profiles_current_preferences(self):
+        from booking import available_slots
+
+        self.app.config.update(DOCTOR_EMAIL="doctor@example.com", DOCTOR_PROVIDER="patricia",
+                               DOCTOR_PASSWORD_HASH=generate_password_hash("fictional-doctor-password"))
+        self.register()
+        family = self.post("/profiles", {"name": "Jamie Example"}).location
+        profile_id = family.rsplit("/", 1)[-1]
+        self.assertEqual(self.post(family, {"language": "French", "instructions": "Written"}).status_code, 302)
+        self.post("/profiles/self", {"language": "Spanish"})
+        slot = next(iter(available_slots([], ("patricia",))))
+        form = {"service": "General checkup", "provider": "patricia", "slot": slot, "profile_id": profile_id,
+                "day": slot.split("/")[0]}
+        other = self.app.test_client()
+        self.register("other@example.com", other)
+        self.assertEqual(self.post("/book", form, other).status_code, 400)
+        self.assertEqual(other.get(family).status_code, 404)
+        visit = self.post("/book", form).location
+        self.assertIn(b"Jamie Example", self.client.get(visit).data)
+        self.assertIn(b"how you can support them", self.client.get(visit).data)
+        doctor = self.app.test_client()
+        self.post("/doctor/login", {"email": "doctor@example.com", "password": "fictional-doctor-password"}, doctor)
+        doctor_view = doctor.get("/doctor" + visit).data
+        self.assertIn(b"French", doctor_view)
+        self.assertNotIn(b"Spanish", doctor_view)
+        self.post(family, {"language": "English"})
+        self.assertIn(b"English", doctor.get("/doctor" + visit).data)
 
 
 if __name__ == "__main__":
